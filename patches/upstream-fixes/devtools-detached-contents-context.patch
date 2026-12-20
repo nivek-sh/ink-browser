@@ -1,0 +1,11 @@
+--- a/content/browser/devtools/web_contents_devtools_agent_host.cc
++++ b/content/browser/devtools/web_contents_devtools_agent_host.cc
+@@ -249,7 +249,7 @@ void WebContentsDevToolsAgentHost::Conne
+ }
+ 
+ BrowserContext* WebContentsDevToolsAgentHost::GetBrowserContext() {
+-  return web_contents()->GetBrowserContext();
++  return web_contents() ? web_contents()->GetBrowserContext() : nullptr;
+ }
+ 
+ WebContents* WebContentsDevToolsAgentHost::GetWebContents() {
