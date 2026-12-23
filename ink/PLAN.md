@@ -1,0 +1,229 @@
+# Plan de Ink
+
+Ink es Helium con la experiencia de Zen: espacios, sesiones que no se pierden, contenedores bien
+integrados y una interfaz que cada quien deja a su medida. No tocamos el motor (Blink, V8, red):
+solo la capa de interfaz y de gestión de pestañas.
+
+Escrito el 2026-12-22 sobre Helium 0.23.4 (Chromium 159.0.8154.112).
+
+## 1. Qué es Helium por dentro
+
+Helium **no contiene el código de Chromium**. Es un conjunto de parches y archivos que se aplican
+sobre una copia de Chromium descargada al compilar:
+
+| Parte | Qué es |
+|---|---|
+| `patches/` | ~460 parches en orden (`series`), en formato quilt |
+| `chromium/` | Archivos nuevos de Helium, que se enlazan dentro del árbol de Chromium |
+| `chromium_version.txt` | La versión exacta de Chromium |
+| `helium-windows` (otro repo) | Compilación, instalador y actualizador de Windows |
+
+Por eso hay dos tipos de conflicto al actualizar, y se resuelven distinto:
+
+1. **De git**, cuando Helium cambia un archivo que nosotros también cambiamos. Se evitan casi
+   por completo si todo lo nuestro vive en rutas propias.
+2. **De parche**, cuando Chromium cambia el código que un parche nuestro modifica. Son
+   inevitables, y su número depende de cuánto código ajeno toquemos.
+
+## 2. Cómo nos mantenemos al día
+
+### El ritmo que hay que aguantar
+
+- Helium para Windows publicó **40 versiones estables en 154 días**: una cada ~4 días.
+- Desde septiembre hay un **Chromium mayor cada 2 o 3 semanas** (154 → 159 en 11 semanas).
+
+Las versiones menores deberían ser casi automáticas. El trabajo real llega con cada Chromium mayor.
+
+### La propuesta: una pila de commits rebasada sobre cada release
+
+```
+main   ── espejo exacto de Helium. Nunca se toca. El botón "Sync fork" de GitHub funciona.
+ink    ── release de Helium + nuestros commits encima. Es la rama de trabajo.
+```
+
+- **Rebasamos sobre la release de Windows, no sobre `main` de Helium.** Cada release de
+  `helium-windows` fija el commit exacto del core con el que se compiló. No todas las versiones
+  del core llegan a Windows (la 0.23.2 no llegó), así que seguir el core a secas sería
+  construir sobre algo que nadie publicó.
+- **`ink/upstream.json` guarda esa pareja.** Cualquiera reproduce la misma compilación.
+- **Un solo comando:** `.\ink\ink.ps1 sync`. Busca la última release estable, etiqueta el estado
+  anterior (`ink-before-<versión>`), rebasa y actualiza los pines.
+- **Cada versión de Ink que publiquemos lleva su tag**, porque `ink` se reescribe en cada rebase.
+  Los tags son la historia permanente.
+
+### Por qué no las alternativas
+
+| Alternativa | Problema |
+|---|---|
+| `git merge` de Helium en cada versión | Nuestros cambios se mezclan con los suyos y deja de verse qué es Ink |
+| Fork de `helium-windows` también | Dos repos que rebasar. No hace falta: lo usamos sin modificar, fijado a su tag |
+| Repo aparte solo con nuestros parches | Limpio, pero deja de ser un fork y perdemos sus herramientas y su CI |
+| Fork del código completo de Chromium | Decenas de GB de historia y perdemos el trabajo de parches de Helium |
+
+### Reglas para que rebasar sea barato
+
+1. **El código nuevo va en archivos nuevos:** `chromium/chrome/browser/ui/ink/` y similares.
+2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
+3. **Un parche por función**, en `patches/ink/`, siempre al final de `series`.
+4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima.
+5. **Evitar los archivos calientes.** Helium ya toca `browser_view.cc` en 13 parches,
+   `browser_view_tabbed_layout_impl.cc` en 11 y `tab_strip_model.cc` en 10. Ahí chocaremos siempre.
+6. **Todo detrás de una preferencia o flag**, para poder apagar algo que se rompa y publicar igual.
+
+## 3. Qué tiene Zen, qué tiene Helium y qué falta
+
+Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
+
+| Función de Zen | En Helium hoy | Qué haremos | Coste |
+|---|---|---|---|
+| **Espacios (workspaces)** | No existe. [#1351](https://github.com/imputnet/helium/issues/1351), 94 👍, sin respuesta | Construirlo. Es la función central | Alto |
+| **Essentials** (pestañas fijas en todos los espacios) | Pins sincronizados entre ventanas | Añadir alcance: global o por espacio | Medio |
+| **Contenedores** | Sí, traídos de Brave y activos por defecto | Uno por defecto en cada espacio, y reglas por sitio | Medio |
+| **Sesiones** | Restauración perezosa | Copias automáticas, sesiones con nombre, recuperar una anterior | Medio |
+| **Temas por espacio** | Colores y medidas ya centralizados, pero fijos en código | Motor de temas editable en vivo | Medio |
+| **Compact mode** | Sí: "zen mode", barra lateral flotante | Nada, o pulir | — |
+| **Pestañas verticales** | Sí, y otros 3 diseños | Nada | — |
+| **Atajos configurables** | Sí | Registrar los nuestros | Bajo |
+| **Glance** (previsualizar un enlace encima) | No existe | Construirlo | Medio |
+| **Carpetas** | Solo grupos de pestañas | Empezar con grupos; carpetas después | Medio |
+| **Split de 4** | Máximo 2, fijado en Chromium | Al final, si aún se echa en falta | Alto |
+| **Mods** (CSS de la comunidad) | No existe | Ver la sección 5 | — |
+| **Boosts** (retocar una web) | No existe | CSS por sitio | Medio |
+| **Importar desde Zen** | Sí | Ampliarlo a espacios cuando existan | Bajo |
+
+## 4. Diseño de las piezas principales
+
+### Espacios
+
+Cada pestaña lleva el identificador de su espacio, y la barra muestra solo las del activo. Es el
+modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entre ventanas.
+
+- `InkWorkspaceService` (uno por perfil) guarda la lista: nombre, icono, tema, contenedor por
+  defecto y orden.
+- El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
+  mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio.
+- **Lo difícil es ocultar pestañas.** Ctrl+1…9, "cerrar las demás" o "siguiente pestaña" trabajan
+  por posición y deben ignorar las ocultas. Chromium ya resolvió algo casi igual: el modo de
+  enfocar un grupo (`EnterFocusMode`, apagado por defecto), que muestra solo una parte de la barra.
+  Los sitios donde consulta `GetFocusedGroup()` son el mapa de lo que hay que tocar.
+- No usamos ese modo directamente: un espacio sería un grupo, los grupos no se anidan, y
+  perderíamos los grupos dentro de cada espacio.
+
+**Riesgo:** es la función que más toca archivos calientes. Por eso la fase 2 empieza con un
+prototipo desechable que mida cuántos hacen falta.
+
+### Contenedores
+
+Ya funcionan. Falta integrarlos: `ContainersService::GetNewTabTarget()` decide dónde se abre una
+pestaña nueva, así que ahí entra "el contenedor del espacio activo". Después, reglas del tipo
+"github.com siempre en Trabajo".
+
+### Sesiones
+
+Hoy, si la sesión se corrompe, se pierde todo. `InkSessionStore` guardará instantáneas en JSON
+dentro del perfil: automáticas con rotación, y manuales con nombre. Restaurar reutiliza la carga
+perezosa de Helium, así que abrir 200 pestañas no carga 200 páginas. Las ventanas de incógnito
+nunca se guardan.
+
+### Personalización
+
+Helium acaba de reunir los colores en `helium_chrome_color_mixer.cc` y las medidas en
+`helium_metrics.cc`. Hoy devuelven constantes. Haremos que lean de un tema activo:
+
+```json
+{
+  "name": "Tinta",
+  "colors": { "frame": "#101014", "accent": "#7c5cff" },
+  "gradient": { "angle": 135, "stops": ["#1a1333", "#0d1b2a"] },
+  "shape": { "buttonRadius": 7, "menuRadius": 8, "contentRadius": 10 },
+  "density": "compact"
+}
+```
+
+Un tema es un archivo que se comparte, se edita con vista previa en ajustes y puede variar por
+espacio.
+
+## 5. Lo que no se puede copiar de Zen
+
+- **Su código.** Zen es Firefox: su interfaz es HTML y CSS. La de Chromium es C++ nativo.
+  Copiamos ideas y comportamiento, y lo escribimos desde cero.
+- **Los mods de Zen.** Por lo mismo, no hay un `userChrome.css`. El motor de temas cubre colores,
+  formas, espacios y disposición, pero no "cualquier cosa con CSS".
+- **La salida, si nos quedamos cortos:** hacer la barra lateral como página web interna (WebUI).
+  Daría CSS total y mods de verdad, a cambio de reescribir y mantener la pieza más usada del
+  navegador. Se decide al terminar la fase 4, con el motor de temas ya probado.
+
+## 6. Fases
+
+Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumplir su "hecho".
+
+### Fase 0: cimientos
+- [x] Fork en `nivek-sh/ink-browser` y rama `ink` sobre la última release
+- [x] Entorno de Windows y comandos (`ink/ink.ps1`)
+- [x] `sync` probado de 0.23.3 a 0.23.4, con y sin conflictos
+- [ ] Primera compilación completa de Helium sin cambios (55.474 pasos; `base` ya compila, a 6,7 pasos/s con 12 hilos)
+- [ ] Acción diaria en GitHub: prueba el rebase y valida los parches; si falla, abre un issue
+
+**Hecho:** compila, abre, y una release nueva de Helium nos avisa sola.
+
+### Fase 1: identidad
+- [ ] Nombre, iconos y carpeta de datos propios, con identificadores de instalación nuevos.
+      Sin esto, Ink y Helium instalados a la vez se pisan
+- [ ] Sustitución de textos "Chrome → Ink"
+- [ ] Servicios: decidir qué hacemos con los de Helium (ver la sección 7)
+- [ ] Informes de fallos sin enviar a Helium
+
+**Hecho:** Ink y Helium conviven instalados sin compartir nada.
+
+### Fase 2: espacios
+- [ ] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar
+- [ ] Servicio, persistencia y selector en la barra lateral
+- [ ] Atajos, mover pestañas entre espacios, pins por espacio y Essentials
+- [ ] Contenedor por defecto en cada espacio
+
+**Hecho:** se usa a diario una semana sin perder pestañas, y sobrevive a un Chromium mayor.
+
+### Fase 3: sesiones
+- [ ] Instantáneas automáticas y recuperación
+- [ ] Sesiones con nombre: guardar, abrir, exportar
+
+**Hecho:** se borra la sesión a mano y se recupera desde la interfaz.
+
+### Fase 4: personalización
+- [ ] Motor de temas, editor con vista previa y tema por espacio
+- [ ] Importar y exportar temas
+- [ ] Decidir sobre la barra lateral web
+
+**Hecho:** cambiar el aspecto por completo sin recompilar ni reiniciar.
+
+### Fase 5: extras, por orden de valor
+- [ ] Glance
+- [ ] Reglas de contenedor por sitio
+- [ ] Carpetas
+- [ ] Boosts
+- [ ] Split de 3 y 4
+
+### Fase 6: publicar
+- [ ] Firma de código, actualizaciones propias e instalador
+- [ ] Compilación en la nube
+- [ ] Linux y macOS, que reutilizan todo salvo el empaquetado
+
+## 7. Decisiones pendientes
+
+1. **Servicios de Helium.** El navegador usa sus servidores para descargar extensiones, listas de
+   uBlock, `!bangs` y diccionarios. Para desarrollo da igual. Antes de publicar hay que pedirles
+   permiso o alojarlos nosotros: su repo es libre (AGPL-3.0) y está pensado para eso.
+2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
+   no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
+3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
+4. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
+   patrocinados y divide la compilación en etapas. Al principio, en local.
+
+## 8. Licencia
+
+Helium es GPL-3.0, así que **Ink también lo es** y el código de lo que publiquemos debe ser
+público. Los contenedores vienen de Brave (MPL-2.0) y conservan sus cabeceras. El nombre y los
+logos de Helium no se usan en nada que publiquemos.
+
+Si algún arreglo sirve a Helium, conviene enviarlo: es un parche menos que mantener. Su guía
+prohíbe las descripciones de issues y PR escritas con IA, así que esas las escribe una persona.
