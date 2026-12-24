@@ -1,0 +1,54 @@
+--- a/base/i18n/win/embedded_i18n/create_string_rc.py
++++ b/base/i18n/win/embedded_i18n/create_string_rc.py
+@@ -72,6 +72,7 @@ BASEDIR = os.path.dirname(os.path.abspat
+ sys.path.insert(1, os.path.join(BASEDIR, '../../../../tools/grit'))
+ sys.path.insert(2, os.path.join(BASEDIR, '../../../../tools/python'))
+ 
++from grit import ink_name  # noqa: E402
+ from grit.extern import tclib  # noqa: E402
+ 
+ 
+@@ -478,6 +479,13 @@ Extra input files:
+         print(extra_error.format(grd_file, '\n'.join(extra_xtb_files)))
+ 
+       sys.exit(1)
++
++    for item in translated_strings:
++      item.translation = ink_name.replace(
++        item.translation,
++        item.language,
++        lambda: source_strings[item.resource_id_str]['text'],
++      )
+     return translated_strings
+ 
+   def __WriteRCFile(self, translated_strings):
+--- a/base/i18n/win/embedded_i18n/create_string_rc.pydeps
++++ b/base/i18n/win/embedded_i18n/create_string_rc.pydeps
+@@ -4,4 +4,5 @@
+ ../../../../tools/grit/grit/extern/FP.py
+ ../../../../tools/grit/grit/extern/__init__.py
+ ../../../../tools/grit/grit/extern/tclib.py
++../../../../tools/grit/grit/ink_name.py
+ create_string_rc.py
+--- a/tools/grit/grit/node/message.py
++++ b/tools/grit/grit/node/message.py
+@@ -10,6 +10,7 @@ from grit.node import base
+ 
+ from grit import clique
+ from grit import exception
++from grit import ink_name
+ from grit import tclib
+ from grit import util
+ 
+@@ -291,7 +292,10 @@ class MessageNode(base.ContentNode):
+       msg = _ELLIPSIS_PATTERN.sub(_ELLIPSIS_SYMBOL, msg)
+     # Always remove all byte order marks (\uFEFF) https://crbug.com/1033305
+     msg = msg.replace('\ufeff', '')
+-    return msg.replace('[GRITLANGCODE]', lang)
++    msg = msg.replace('[GRITLANGCODE]', lang)
++    return ink_name.replace(
++      msg, lang, lambda: self.clique.GetMessage().GetRealContent()
++    )
+ 
+   def NameOrOffset(self):
+     key = 'name' if 'name' in self.attrs else 'offset'
