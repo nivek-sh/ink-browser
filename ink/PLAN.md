@@ -167,11 +167,15 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** compila, abre, y una release nueva de Helium nos avisa sola.
 
 ### Fase 1: identidad
-- [ ] Nombre, iconos y carpeta de datos propios, con identificadores de instalación nuevos.
+- [x] Nombre, iconos y carpeta de datos propios, con identificadores de instalación nuevos.
       Sin esto, Ink y Helium instalados a la vez se pisan
-- [ ] Sustitución de textos "Chrome → Ink"
+- [x] Sustitución de textos: «Chromium» y «Helium» pasan a «Ink», y `helium://` a `ink://`
+- [x] Informes de fallos sin enviar a Helium
+- [ ] Quitar de Ajustes la opción de enviar informes de fallos, que ya no hace nada
+- [ ] Instalar Ink de verdad junto a Helium. Hasta ahora solo se ha probado sin instalar: usa su
+      propia carpeta y su propia clave del registro, y no toca las de Helium
+- [ ] Condiciones de uso y privacidad propias: la bienvenida enlaza a las de Helium (sección 7)
 - [ ] Servicios: decidir qué hacemos con los de Helium (ver la sección 7)
-- [ ] Informes de fallos sin enviar a Helium
 
 **Hecho:** Ink y Helium conviven instalados sin compartir nada.
 
@@ -204,7 +208,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [ ] Split de 3 y 4
 
 ### Fase 6: publicar
-- [ ] Firma de código, actualizaciones propias e instalador
+- [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
+      (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
 - [ ] Compilación en la nube
 - [ ] Linux y macOS, que reutilizan todo salvo el empaquetado
 
@@ -216,7 +221,10 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
    no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
 3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
-4. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
+4. **Textos legales.** Mientras usemos los servicios de Helium, sus condiciones y su política de
+   privacidad son las que valen para ellos. Antes de publicar, Ink necesita las suyas.
+5. **Marca.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado a otros.
+6. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
    patrocinados y divide la compilación en etapas. Al principio, en local.
 
 ## 8. Licencia

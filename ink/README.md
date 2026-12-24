@@ -61,6 +61,17 @@ Para eliminar un parche, `q delete -r` y borrar también su archivo de `patches/
 Antes de hacer commit, `.\ink\ink.ps1 unmerge` devuelve los parches a `patches/`. Para seguir
 trabajando, `.\ink\ink.ps1 merge`.
 
+## Nombre y logo
+
+- **Nombre.** `chromium/tools/grit/grit/ink_name.py` cambia «Chromium» y «Helium» por «Ink» al
+  empaquetar los textos, en todos los idiomas y sin tocar las traducciones. Conserva «Helium» donde
+  se habla de sus servidores y de sus socios, porque no son nuestros.
+- **Logo.** Los originales son los SVG de `ink/branding/`. `ink/branding.py` dibuja con ellos los
+  iconos de todos los tamaños y los pone donde Helium pone los suyos. Tras cambiar un SVG,
+  `.\ink\ink.ps1 resources` y volver a compilar. Los SVG solo pueden tener `rect` y `path`, con
+  coordenadas absolutas.
+- **Identidad en Windows.** `patches/ink/identity.patch`: carpetas, registro e identificadores.
+
 ## Actualizar a la última versión de Helium
 
 ```powershell
