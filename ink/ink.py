@@ -75,6 +75,7 @@ def load_dev():
     scripts.DOWNLOAD_CACHE = BUILD / 'download_cache'
     scripts.OUT_DIR = scripts.SOURCE_TREE / 'out' / 'Default'
 
+    import branding
     import dev
 
     # Its icons are generated from Helium's, by their path in the submodule.
@@ -90,10 +91,41 @@ def load_dev():
         # 7-Zip isn't installed, but NanaZip provides the same command.
         dev.USE_REGISTRY = '7z'
 
+    upstream_resources = dev.source.copy_resources
+
+    def copy_resources():
+        upstream_resources()
+        branding.install(scripts.SOURCE_TREE, [WIN / 'resources/platform_resources.txt',
+                                               ROOT / 'resources/helium_resources.txt'])
+
+    dev.source.copy_resources = copy_resources
+
+    upstream_autoninja = dev.gn.autoninja
+
+    def autoninja(*args):
+        drop_stale_welcome_page(scripts.SOURCE_TREE, scripts.OUT_DIR)
+        return upstream_autoninja(*args)
+
+    dev.gn.autoninja = autoninja
+
     upstream_args = dev.gn.args
     flags = (ROOT / 'ink' / 'flags.gn').read_text(encoding='utf-8')
     dev.gn.args = lambda arm, is_dev: upstream_args(arm, is_dev) + flags
     return dev
+
+
+def drop_stale_welcome_page(tree, out):
+    """
+    Removes the bundled welcome page if its sources are newer. Its build only
+    depends on the folders they are in, so changes inside a file go unnoticed.
+    """
+    bundle = out / 'gen/components/helium_onboarding/dist/index.html'
+    page = tree / 'components/helium_onboarding'
+    if bundle.exists():
+        built = bundle.stat().st_mtime
+        if any(path.stat().st_mtime > built for folder in ('src', 'public')
+               for path in (page / folder).rglob('*')):
+            shutil.rmtree(bundle.parent)
 
 
 def restore_line_endings():
