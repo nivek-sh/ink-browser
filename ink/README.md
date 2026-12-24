@@ -32,6 +32,11 @@ git remote add upstream https://github.com/imputnet/helium.git
 
 Todo lo descargado y compilado queda en `build/`, que git ignora.
 
+La primera compilación tarda horas; las siguientes solo rehacen lo que cambia. Con 32 GB de RAM,
+12 hilos (`build -j 12`) caben si no hay otro trabajo pesado abierto; si la memoria se agota, basta
+con repetir el comando con menos y sigue donde estaba. Excluir `build/` de Windows Defender
+acelera bastante.
+
 ## Crear un parche
 
 Los parches se editan sobre el código ya parcheado de `build/src`, con `q` (compatible con quilt):

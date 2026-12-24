@@ -161,7 +161,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Fork en `nivek-sh/ink-browser` y rama `ink` sobre la última release
 - [x] Entorno de Windows y comandos (`ink/ink.ps1`)
 - [x] `sync` probado de 0.23.3 a 0.23.4, con y sin conflictos
-- [ ] Primera compilación completa de Helium sin cambios (55.474 pasos; `base` ya compila, a 6,7 pasos/s con 12 hilos)
+- [x] Primera compilación completa de Helium sin cambios: abre y navega
 - [ ] Acción diaria en GitHub: prueba el rebase y valida los parches; si falla, abre un issue
 
 **Hecho:** compila, abre, y una release nueva de Helium nos avisa sola.
