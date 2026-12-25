@@ -499,3 +499,4 @@ ink/identity.patch
 ink/scheme.patch
 ink/product-name.patch
 ink/welcome-page.patch
+ink/no-services.patch

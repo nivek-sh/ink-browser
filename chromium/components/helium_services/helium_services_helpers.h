@@ -13,15 +13,15 @@
 namespace helium {
 
 const char kHeliumDefaultOrigin[] =
-    "https://services.helium.imput.net";
+    "https://helium-services-are-disabled.qjz9zk";
 
 const char kHeliumDummyOrigin[] =
     "https://helium-services-are-disabled.qjz9zk";
 
-const char kHeliumDefaultPushServer[] = "wss://push.helium.computer/";
+const char kHeliumDefaultPushServer[] = "wss://helium-services-are-disabled.qjz9zk/";
 
 const char kHeliumConnectivityCheckURL[] =
-    "http://heliumconnectivitycheck.com/connectivitycheck";
+    "http://helium-services-are-disabled.qjz9zk/connectivitycheck";
 
 bool ShouldAccessServices(const PrefService& prefs);
 

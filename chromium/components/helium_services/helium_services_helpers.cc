@@ -28,7 +28,7 @@ namespace helium {
 #endif
 
 #if defined(UPDATES_SUPPORTED)
-constexpr std::string_view kUpdateBaseUrl = "https://updates.helium.computer/";
+constexpr std::string_view kUpdateBaseUrl = "https://helium-services-are-disabled.qjz9zk/updates/";
 constexpr const char kUpdatePath[] =
 #if BUILDFLAG(IS_MAC)
     "mac/appcast-" CPU_ARCH_STR ".xml";
@@ -166,7 +166,7 @@ GURL GetBrowserUpdateURL(const PrefService& prefs) {
 #endif
 }
 
-constexpr char kComponentServerUrl[] = "https://components.helium.computer/";
+constexpr char kComponentServerUrl[] = "https://helium-services-are-disabled.qjz9zk/components/";
 
 // Duplicated from helium_flag_choices.h to avoid importing it.
 constexpr char kComponentServerUrlCommandLine[] = "custom-component-server-url";

@@ -72,6 +72,14 @@ trabajando, `.\ink\ink.ps1 merge`.
   coordenadas absolutas.
 - **Identidad en Windows.** `patches/ink/identity.patch`: carpetas, registro e identificadores.
 
+## Servidores de Helium
+
+Ink no los usa. Sus direcciones están cambiadas en `chromium/components/helium_services/` por una que
+Chromium bloquea antes de conectar, y `patches/ink/no-services.patch` apaga las funciones que
+dependen de ellos. Antes de compilar, `check_servers` en `ink/ink.py` busca direcciones de Helium y se
+para si aparece una que no conoce. Entonces hay que ver qué hace: si conecta, se quita; si no, se
+añade a `HELIUM_ADDRESSES` con el motivo.
+
 ## Actualizar a la última versión de Helium
 
 ```powershell

@@ -1,0 +1,160 @@
+--- a/third_party/ublock/about.html
++++ b/third_party/ublock/about.html
+@@ -17,7 +17,6 @@
+     <div id="aboutNameVer" class="li"></div>
+     <div class="li">Helium fork:</div>
+     <div class="liul">
+-        <div class="li"><a href="https://helium.computer/privacy" data-i18n="aboutPrivacyPolicy"></a></div>
+         <div class="li"><a href="https://github.com/imputnet/uBlock" data-i18n="aboutCode"></a></div>
+     </div>
+     <div class="li">Upstream:</div>
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -270,7 +270,7 @@ void RegisterBrowserUserPrefs(user_prefs
+   {
+     registry->RegisterIntegerPref(prefs::kHeliumSchemaVersion, 0);
+     registry->RegisterBooleanPref(prefs::kHeliumDisableSchemaAlerts, false);
+-    registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, true);
++    registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, false);
+     registry->RegisterBooleanPref(prefs::kHeliumBangsEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumExtProxyEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumSpellcheckEnabled, true);
+--- a/chrome/browser/resources/settings/route.ts
++++ b/chrome/browser/resources/settings/route.ts
+@@ -30,8 +30,6 @@ function addPrivacyChildRoutes(r: Partia
+     r.NOISE = r.PRIVACY.createChild('noise');
+   }
+ 
+-  r.HELIUM_SERVICES = r.PRIVACY.createChild('services');
+-
+   const visibility = pageVisibility || {};
+ 
+   if (visibility.safetyHub = false) {
+--- a/chrome/browser/ui/download/download_bubble_security_view_info.cc
++++ b/chrome/browser/ui/download/download_bubble_security_view_info.cc
+@@ -234,11 +234,7 @@ void DownloadBubbleSecurityViewInfo::Pop
+ 
+       if (model.GetURL().host() == helium::GetDummyURL().host()) {
+         warning_summary_ = l10n_util::GetStringUTF16(
+-            IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_HELIUM_SERVICES_DISABLED);
+-        PopulatePrimarySubpageButton(
+-            l10n_util::GetStringUTF16(
+-                IDS_SYNC_ERROR_USER_MENU_CONFIRM_SYNC_SETTINGS_BUTTON),
+-            DownloadCommands::Command::OPEN_HELIUM_SERVICES);
++            IDS_DOWNLOAD_BUBBLE_INTERRUPTED_EXTENSION_DL_DISABLED);
+       }
+       return;
+     case FailState::FILE_NAME_TOO_LONG:
+--- a/components/helium_onboarding/src/lib/onboarding-flow.ts
++++ b/components/helium_onboarding/src/lib/onboarding-flow.ts
+@@ -27,6 +27,9 @@ export const currentPage = derived(
+ 
+ const shouldSkip = (page: typeof flow[number]): boolean => {
+     switch (page) {
++        case 'HeliumServices':
++            // Ink has no services yet
++            return true;
+         case 'DataImport':
+             return platform.is.android;
+         case 'PasswordManager':
+--- a/components/helium_onboarding/src/pages/Welcome.svelte
++++ b/components/helium_onboarding/src/pages/Welcome.svelte
+@@ -4,12 +4,10 @@
+         Button,
+         IconArrowRight,
+         IconCheck,
+-        Link,
+     } from "@imput/helium-prism";
+     import InkLogo from "../components/InkLogo.svelte";
+     import { s } from "../lib/strings";
+-    import { parseLocalizedString } from "../lib/i18n";
+-    import { setPref, acceptLatestSchema, openNewTab } from "../lib/browser";
++    import { setPref, openNewTab } from "../lib/browser";
+     import {
+         currentPage,
+         hasSeenIntro,
+@@ -19,18 +17,13 @@
+     } from "../lib/onboarding-flow";
+ 
+     const useDefaults = async () => {
+-        acceptLatestSchema();
+-        await setPref('services.user_consented', true);
+         await setPref('completed_onboarding', true);
+         openNewTab();
+     }
+ 
+     const visible = $derived($currentPage === "Welcome");
+ 
+-    const privacyUrl = "https://helium.computer/privacy";
+-    const termsUrl = "https://helium.computer/terms";
+     const LOGO_TRANSITION_DELAY_MS = ONBOARDING_INTRO_DELAY_MS + 1600;
+-    const termsParts = parseLocalizedString(s.welcome.terms);
+ 
+     let introLogoVisible = $state(!$hasSeenIntro);
+     let introAnimating = $state(!$hasSeenIntro);
+@@ -106,22 +99,6 @@
+                     {s.button.configure}
+                 </Button>
+             </div>
+-
+-            <div id="welcome-footer">
+-                <p>
+-                    {#each termsParts as part}
+-                        {#if part.kind === "linkPrivacy"}
+-                            <Link href={privacyUrl}>{part.text}</Link>
+-                        {:else if part.kind === "linkTerms"}
+-                            <Link href={termsUrl}>{part.text}</Link>
+-                        {:else}
+-                            {part.text}
+-                        {/if}
+-                    {/each}
+-                </p>
+-
+-                <p>{s.welcome.footer}</p>
+-            </div>
+         </div>
+     </div>
+ </div>
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -51,12 +51,6 @@ export function getHtml(this: SettingsPr
+       @click="${this.onSiteSettingsLinkRowClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
+-  <cr-link-row id="heliumServicesLinkRow" start-icon="cr:chrome-product"
+-      class="hr" label="$i18n{heliumServicesTitle}"
+-      sub-label="$i18n{heliumServicesDescription}"
+-      @click="${this.onHeliumServicesPageClick_}"
+-      role-description="$i18n{subpageArrowRoleDescription}">
+-  </cr-link-row>
+   <cr-toast id="deleteBrowsingDataToast" duration="5000">
+     <div>${this.dbdDeletionConfirmationToastLabel_}</div>
+   </cr-toast>
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
+@@ -21,14 +21,6 @@
+     </settings-privacy-page>
+   </template>
+ 
+-  <template is="dom-if" if="[[renderView_(
+-      routes_.HELIUM_SERVICES, currentRoute, inSearchMode)]]">
+-    <settings-helium-services-page slot="view" id="heliumServices"
+-        data-parent-view-id="privacy"
+-        route-path$="[[routes_.HELIUM_SERVICES.path]]">
+-    </settings-helium-services-page>
+-  </template>
+-
+   <!-- Keep entries below sorted based on the route name. -->
+ 
+   <template is="dom-if" if="[[renderView_(
+--- a/components/crash/core/browser/resources/crashes.ts
++++ b/components/crash/core/browser/resources/crashes.ts
+@@ -223,7 +223,7 @@ function fileBug(crashId: string, os: st
+     os,
+     additional: commentLines.join('\n'),
+   };
+-  let href = 'https://github.com/imputnet/helium/issues/new';
++  let href = 'https://github.com/nivek-sh/ink-browser/issues/new';
+   for (const param in params) {
+     href = appendParam(href, param, params[param]!);
+   }

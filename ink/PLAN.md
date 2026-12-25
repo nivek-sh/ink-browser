@@ -65,7 +65,9 @@ ink    ── release de Helium + nuestros commits encima. Es la rama de trabajo
 1. **El código nuevo va en archivos nuevos:** `chromium/chrome/browser/ui/ink/` y similares.
 2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
 3. **Un parche por función**, en `patches/ink/`, siempre al final de `series`.
-4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima.
+4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima. Sus
+   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en dos sitios: las
+   direcciones de `helium_services_helpers.*` y el nombre en `extstore_fixups/chrome-webstore.js`.
 5. **Evitar los archivos calientes.** Helium ya toca `browser_view.cc` en 13 parches,
    `browser_view_tabbed_layout_impl.cc` en 11 y `tab_strip_model.cc` en 10. Ahí chocaremos siempre.
 6. **Todo detrás de una preferencia o flag**, para poder apagar algo que se rompa y publicar igual.
@@ -171,13 +173,12 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
       Sin esto, Ink y Helium instalados a la vez se pisan
 - [x] Sustitución de textos: «Chromium» y «Helium» pasan a «Ink», y `helium://` a `ink://`
 - [x] Informes de fallos sin enviar a Helium
-- [ ] Quitar de Ajustes la opción de enviar informes de fallos, que ya no hace nada
-- [ ] Instalar Ink de verdad junto a Helium. Hasta ahora solo se ha probado sin instalar: usa su
-      propia carpeta y su propia clave del registro, y no toca las de Helium
-- [ ] Condiciones de uso y privacidad propias: la bienvenida enlaza a las de Helium (sección 7)
-- [ ] Servicios: decidir qué hacemos con los de Helium (ver la sección 7)
+- [x] Ningún contacto con los servidores de Helium: servicios apagados, sus direcciones fuera del
+      código, y ni la bienvenida ni Ajustes los ofrecen. La compilación se para si una versión nueva
+      de Helium añade otra dirección
+- [ ] Las descripciones de `ink://flags` aún dicen «Helium»
 
-**Hecho:** Ink y Helium conviven instalados sin compartir nada.
+**Hecho:** Ink y Helium se usan a la vez sin compartir nada, y Ink no contacta con Helium.
 
 ### Fase 2: espacios
 - [ ] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar
@@ -207,7 +208,27 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [ ] Boosts
 - [ ] Split de 3 y 4
 
-### Fase 6: publicar
+### Fase 6: servicios propios
+Mientras no existan:
+- No se instalan ni se actualizan extensiones desde la tienda.
+- uBlock bloquea menos. De las 22 listas activas, 14 se quedan en la copia que trae Ink y 8 están
+  vacías (AdGuard, avisos de cookies y molestias), porque solo llegan por el servidor de Helium.
+- No hay `!bangs`, notificaciones push, lista de certificados revocados al día ni aviso de redes con
+  página de acceso.
+
+Tareas:
+- [ ] Alojar los servicios de Helium (son libres, AGPL-3.0): extensiones, `!bangs`, listas de uBlock
+      y diccionarios
+- [ ] Servidores de componentes, de notificaciones y de detección de redes, con nuestra propia clave
+      de firma
+- [ ] Poner nuestras direcciones en `helium_services_helpers.*` y quitar
+      `patches/ink/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida
+- [ ] Condiciones de uso y política de privacidad propias, enlazadas en la bienvenida
+
+**Hecho:** se instala una extensión de la tienda pasando solo por nuestros servidores.
+
+### Fase 7: publicar
+- [ ] Instalar Ink de verdad junto a Helium. Hasta entonces se usa sin instalar
 - [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
       (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
 - [ ] Compilación en la nube
@@ -215,16 +236,15 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 
 ## 7. Decisiones pendientes
 
-1. **Servicios de Helium.** El navegador usa sus servidores para descargar extensiones, listas de
-   uBlock, `!bangs` y diccionarios. Para desarrollo da igual. Antes de publicar hay que pedirles
-   permiso o alojarlos nosotros: su repo es libre (AGPL-3.0) y está pensado para eso.
+1. **Extensiones y listas de uBlock hasta la fase 6.** Se podrían pedir directamente a sus fuentes:
+   las extensiones a Google, como hace Chrome, y las listas a los servidores públicos de uBlock,
+   como hace el uBlock normal. Todo volvería a funcionar, pero esas fuentes verían la IP de cada
+   quien, y Google, además, qué extensiones usa.
 2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
    no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
 3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
-4. **Textos legales.** Mientras usemos los servicios de Helium, sus condiciones y su política de
-   privacidad son las que valen para ellos. Antes de publicar, Ink necesita las suyas.
-5. **Marca.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado a otros.
-6. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
+4. **Marca.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado a otros.
+5. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
    patrocinados y divide la compilación en etapas. Al principio, en local.
 
 ## 8. Licencia

@@ -14,6 +14,7 @@ are pointed at this repository before its modules are imported.
 import _winapi
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,17 @@ RELEASES = 'https://api.github.com/repos/imputnet/helium-windows/releases?per_pa
 # These commands of helium-windows would rebase onto Helium's main branch, or
 # create worktrees of helium-windows rather than of this repository.
 BLOCKED = {'pull': "use 'ink sync'", 'wt': 'worktrees are not supported yet'}
+
+
+# Files that name an address of Helium without ever connecting to it
+HELIUM_ADDRESSES = {
+    # Adds usage data to extension updates, only if they come from this domain
+    'chrome/browser/extensions/updater/chrome_extension_downloader_factory.cc',
+    # Contact details of the Linux package, which Ink doesn't have yet
+    'chrome/installer/linux/common/chromium-browser.info',
+    # The hint in an empty text field, on a page that Ink doesn't show
+    'chrome/browser/resources/settings/privacy_page/services_page.html',
+}
 
 
 class InkError(Exception):
@@ -103,6 +115,7 @@ def load_dev():
     upstream_autoninja = dev.gn.autoninja
 
     def autoninja(*args):
+        check_servers(scripts.SOURCE_TREE)
         drop_stale_welcome_page(scripts.SOURCE_TREE, scripts.OUT_DIR)
         return upstream_autoninja(*args)
 
@@ -126,6 +139,33 @@ def drop_stale_welcome_page(tree, out):
         if any(path.stat().st_mtime > built for folder in ('src', 'public')
                for path in (page / folder).rglob('*')):
             shutil.rmtree(bundle.parent)
+
+
+def check_servers(tree):
+    """
+    Stops the build if the source tree refers to a server of Helium that we don't
+    know. Ink must not contact them, and a new release could add one.
+    """
+    helium = re.compile(rb'helium\.computer|imput\.net|heliumconnectivitycheck')
+    paths = {tree / path.relative_to(ROOT / 'chromium')
+             for path in (ROOT / 'chromium').rglob('*')}
+    applied = (tree / '.pc/applied-patches').read_text(encoding='utf-8').split()
+    for patch in applied:
+        folder = tree / '.pc' / patch
+        paths.update(tree / path.relative_to(folder) for path in folder.rglob('*'))
+    for folder in ('components/helium_onboarding/src', 'third_party/ublock'):
+        paths.update((tree / folder).rglob('*'))
+
+    known = {tree / path for path in HELIUM_ADDRESSES}
+    found = []
+    for path in sorted(paths - known):
+        if path.is_file():
+            content = path.read_bytes()
+            found += [f'{path}:{content.count(b'\n', 0, match.start()) + 1}'
+                      for match in helium.finditer(content)]
+    if found:
+        raise InkError("these files refer to Helium's servers, see check_servers in ink.py:\n"
+                       + '\n'.join(found))
 
 
 def restore_line_endings():
