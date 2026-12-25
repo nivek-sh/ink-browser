@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# Copyright 2026 The Ink Authors
+# Copyright 2026 The Punku Authors
 # You can use, redistribute, and/or modify this source code under
 # the terms of the GPL-3.0 license that can be found in the LICENSE file.
 """
-Ink development commands. Run them through ink.ps1.
+Punku development commands. Run them through punku.ps1.
 
-Ink is this repository: Helium's core with our patches on top. The Windows
+Punku is this repository: Helium's core with our patches on top. The Windows
 build comes from an unmodified helium-windows checkout in build/win, pinned in
-ink/upstream.json. It expects Helium in its own submodule, so the paths it uses
+punku/upstream.json. It expects Helium in its own submodule, so the paths it uses
 are pointed at this repository before its modules are imported.
 """
 
@@ -25,27 +25,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / 'build'
 WIN = BUILD / 'win'
-PINS = ROOT / 'ink' / 'upstream.json'
+PINS = ROOT / 'punku' / 'upstream.json'
 SEVENZIP_KEY = r'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\7zFM.exe'
 RELEASES = 'https://api.github.com/repos/imputnet/helium-windows/releases?per_page=30'
 
 # These commands of helium-windows would rebase onto Helium's main branch, or
 # create worktrees of helium-windows rather than of this repository.
-BLOCKED = {'pull': "use 'ink sync'", 'wt': 'worktrees are not supported yet'}
+BLOCKED = {'pull': "use 'punku sync'", 'wt': 'worktrees are not supported yet'}
 
 
 # Files that name an address of Helium without ever connecting to it
 HELIUM_ADDRESSES = {
     # Adds usage data to extension updates, only if they come from this domain
     'chrome/browser/extensions/updater/chrome_extension_downloader_factory.cc',
-    # Contact details of the Linux package, which Ink doesn't have yet
+    # Contact details of the Linux package, which Punku doesn't have yet
     'chrome/installer/linux/common/chromium-browser.info',
-    # The hint in an empty text field, on a page that Ink doesn't show
+    # The hint in an empty text field, on a page that Punku doesn't show
     'chrome/browser/resources/settings/privacy_page/services_page.html',
 }
 
 
-class InkError(Exception):
+class PunkuError(Exception):
     pass
 
 
@@ -54,7 +54,7 @@ def git(*args, repo=ROOT, check=True):
     result = subprocess.run(['git', '-C', str(repo), *args], text=True, encoding='utf-8',
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if check and result.returncode != 0:
-        raise InkError(f'git {" ".join(args)} failed:\n{result.stderr.strip()}')
+        raise PunkuError(f'git {" ".join(args)} failed:\n{result.stderr.strip()}')
     return result.stdout.strip() if check else result.returncode
 
 
@@ -122,7 +122,7 @@ def load_dev():
     dev.gn.autoninja = autoninja
 
     upstream_args = dev.gn.args
-    flags = (ROOT / 'ink' / 'flags.gn').read_text(encoding='utf-8')
+    flags = (ROOT / 'punku' / 'flags.gn').read_text(encoding='utf-8')
     dev.gn.args = lambda arm, is_dev: upstream_args(arm, is_dev) + flags
     return dev
 
@@ -144,7 +144,7 @@ def drop_stale_welcome_page(tree, out):
 def check_servers(tree):
     """
     Stops the build if the source tree refers to a server of Helium that we don't
-    know. Ink must not contact them, and a new release could add one.
+    know. Punku must not contact them, and a new release could add one.
     """
     helium = re.compile(rb'helium\.computer|imput\.net|heliumconnectivitycheck')
     paths = {tree / path.relative_to(ROOT / 'chromium')
@@ -164,7 +164,7 @@ def check_servers(tree):
             found += [f'{path}:{content.count(b'\n', 0, match.start()) + 1}'
                       for match in helium.finditer(content)]
     if found:
-        raise InkError("these files refer to Helium's servers, see check_servers in ink.py:\n"
+        raise PunkuError("these files refer to Helium's servers, see check_servers in punku.py:\n"
                        + '\n'.join(found))
 
 
@@ -182,7 +182,7 @@ def restore_line_endings():
 
 def run(*args):
     """[args] - runs the development build with its own profile"""
-    profile = Path(os.environ['LOCALAPPDATA']) / 'Ink' / 'dev-profile'
+    profile = Path(os.environ['LOCALAPPDATA']) / 'Punku' / 'dev-profile'
     subprocess.run([str(BUILD / 'src/out/Default/chrome.exe'), f'--user-data-dir={profile}',
                     '--enable-ui-devtools', *args], check=True)
 
@@ -190,7 +190,7 @@ def run(*args):
 def check():
     """- checks that all patches apply, on an unpatched build/src"""
     if (BUILD / 'src/.pc/applied-patches').exists():
-        raise InkError("build/src has patches applied; run 'ink pop' first")
+        raise PunkuError("build/src has patches applied; run 'punku pop' first")
     subprocess.run([sys.executable, str(ROOT / 'devutils/validate_patches.py'), '-l',
                     str(BUILD / 'src'), '-s', str(ROOT / 'patches/series'), '-p',
                     str(ROOT / 'patches'), '-v'], check=True)
@@ -206,23 +206,24 @@ def latest_release():
 
 
 def status():
-    """- shows the Helium release Ink is based on, and the newest one"""
+    """- shows the Helium release Punku is based on, and the newest one"""
     pins = json.loads(PINS.read_text(encoding='utf-8'))
     ours = git('rev-list', '--count', f'{pins["helium_commit"]}..HEAD')
     print(f'base:     helium-windows {pins["helium_windows"]} (core {pins["helium_commit"][:8]})')
     print(f'chromium: {(ROOT / "chromium_version.txt").read_text().strip()}')
-    print(f'ink:      {ours} commits on top')
+    print(f'punku:      {ours} commits on top')
     print(f'newest:   helium-windows {latest_release()}')
 
 
 def sync(*args):
-    """[release] - rebases Ink onto a helium-windows release, by default the newest"""
+    """[release] - rebases Punku onto a helium-windows release, by default the newest"""
     if len(args) > 1:
-        raise InkError('usage: ink sync [release]')
+        raise PunkuError('usage: punku sync [release]')
     if git('status', '--porcelain'):
-        raise InkError('commit or stash your changes first')
+        raise PunkuError('commit or stash your changes first')
     if (WIN / 'patches/series.merged').exists():
-        raise InkError("run 'ink pop' and 'ink unmerge' first, so that no patch edits are lost")
+        raise PunkuError("run 'punku pop' and 'punku unmerge' first, "
+                         'so that no patch edits are lost')
 
     pins = json.loads(PINS.read_text(encoding='utf-8'))
     release = args[0] if args else latest_release()
@@ -238,20 +239,20 @@ def sync(*args):
 
     # When it already is, a rebase with conflicts was finished by hand.
     if git('merge-base', '--is-ancestor', commit, 'HEAD', check=False) != 0:
-        backup = f'ink-before-{release}'
+        backup = f'punku-before-{release}'
         git('tag', '--force', backup, 'HEAD')
         print(f'rebasing onto {release} ({commit[:8]}); the previous state is tagged {backup}')
         if subprocess.run(['git', '-C', str(ROOT), 'rebase', '--onto', commit,
                            pins['helium_commit']]).returncode != 0:
-            raise InkError("resolve the conflicts, run 'git rebase --continue', "
-                           f"and then 'ink sync {release}' again\n"
+            raise PunkuError("resolve the conflicts, run 'git rebase --continue', "
+                           f"and then 'punku sync {release}' again\n"
                            "or go back with 'git rebase --abort'")
 
     git('checkout', '--quiet', release, repo=WIN)
     pins.update(helium_windows=release, helium_commit=commit)
     PINS.write_text(json.dumps(pins, indent=2) + '\n', encoding='utf-8', newline='\n')
-    git('commit', '--quiet', '-m', f'ink: base on helium-windows {release}', '--', str(PINS))
-    print(f"now on {release}; run 'ink reset' and 'ink setup' to rebuild the source tree")
+    git('commit', '--quiet', '-m', f'punku: base on helium-windows {release}', '--', str(PINS))
+    print(f"now on {release}; run 'punku reset' and 'punku setup' to rebuild the source tree")
 
 
 OWN = {function.__name__: function for function in (run, check, status, sync)}
@@ -259,7 +260,7 @@ OWN = {function.__name__: function for function in (run, check, status, sync)}
 
 def usage(dev):
     commands = {**dev.COMMANDS, **OWN}
-    lines = ['usage: ink <command>', '\tq <args> runs the patch tool in build/src']
+    lines = ['usage: punku <command>', '\tq <args> runs the patch tool in build/src']
     lines += [f'\t{name} {function.__doc__}' for name, function in commands.items()
               if name not in BLOCKED]
     return '\n'.join(lines)
@@ -274,7 +275,7 @@ def main(argv):
     name = argv[0] if argv else None
     try:
         if name in BLOCKED:
-            raise InkError(f"'{name}' is not available: {BLOCKED[name]}")
+            raise PunkuError(f"'{name}' is not available: {BLOCKED[name]}")
         if name in OWN:
             OWN[name](*argv[1:])
             return 0
@@ -289,15 +290,15 @@ def main(argv):
             return dev.main(argv)
         finally:
             restore_line_endings()
-    except InkError as error:
-        print(f'ink: {error}', file=sys.stderr)
+    except PunkuError as error:
+        print(f'punku: {error}', file=sys.stderr)
         return 1
     except subprocess.CalledProcessError as error:
-        print(f'ink {name}: {error}', file=sys.stderr)
+        print(f'punku {name}: {error}', file=sys.stderr)
         return error.returncode or 1
 
 
 if __name__ == '__main__':
     if shutil.which('git') is None:
-        sys.exit('ink: git is not on PATH')
+        sys.exit('punku: git is not on PATH')
     sys.exit(main(sys.argv[1:]))

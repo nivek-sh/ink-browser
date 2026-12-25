@@ -52,7 +52,7 @@
  const shouldSkip = (page: typeof flow[number]): boolean => {
      switch (page) {
 +        case 'HeliumServices':
-+            // Ink has no services yet
++          // Punku has no services yet
 +            return true;
          case 'DataImport':
              return platform.is.android;
@@ -65,7 +65,7 @@
          IconCheck,
 -        Link,
      } from "@imput/helium-prism";
-     import InkLogo from "../components/InkLogo.svelte";
+     import PunkuLogo from "../components/PunkuLogo.svelte";
      import { s } from "../lib/strings";
 -    import { parseLocalizedString } from "../lib/i18n";
 -    import { setPref, acceptLatestSchema, openNewTab } from "../lib/browser";
@@ -154,7 +154,7 @@
      additional: commentLines.join('\n'),
    };
 -  let href = 'https://github.com/imputnet/helium/issues/new';
-+  let href = 'https://github.com/nivek-sh/ink-browser/issues/new';
++  let href = 'https://github.com/nivek-sh/punku-browser/issues/new';
    for (const param in params) {
      href = appendParam(href, param, params[param]!);
    }

@@ -1,8 +1,8 @@
-# Copyright 2026 The Ink Authors
+# Copyright 2026 The Punku Authors
 # You can use, redistribute, and/or modify this source code under
 # the terms of the GPL-3.0 license that can be found in the LICENSE file.
 
-# Runs Ink's development commands: .\ink\ink.ps1 <command>. Without a command,
+# Runs Punku's development commands: .\punku\punku.ps1 <command>. Without a command,
 # it lists them. The first run downloads what they need into build\, which
 # doesn't need administrator rights; see setup-admin.ps1 for what does.
 
@@ -51,5 +51,5 @@ if (-not (Test-Path "$root\build\win\.git")) {
     if ($LASTEXITCODE -ne 0) { throw 'git clone failed' }
 }
 
-& "$tools\python\python.exe" "$PSScriptRoot\ink.py" @args
+& "$tools\python\python.exe" "$PSScriptRoot\punku.py" @args
 exit $LASTEXITCODE

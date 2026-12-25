@@ -1,8 +1,8 @@
-# Copyright 2026 The Ink Authors
+# Copyright 2026 The Punku Authors
 # You can use, redistribute, and/or modify this source code under
 # the terms of the GPL-3.0 license that can be found in the LICENSE file.
 """
-Draws Ink's icons from the SVGs in ink/branding, and puts them in the source tree
+Draws Punku's icons from the SVGs in punku/branding, and puts them in the source tree
 in the place of Helium's.
 
 Helium's own resource lists say where its logo goes, so new places are followed on
@@ -14,7 +14,7 @@ import re
 import xml.etree.ElementTree as xml
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 SVGS = Path(__file__).resolve().parent / 'branding'
 ICON_SIZES = (16, 24, 32, 48, 64, 128, 256)
@@ -24,7 +24,7 @@ FAVICON_COLOR = '#3C4043'
 _KAPPA = 0.5523
 
 _ICON_HEADER = '''\
-// Copyright 2026 The Ink Authors
+// Copyright 2026 The Punku Authors
 // You can use, redistribute, and/or modify this source code under
 // the terms of the GPL-3.0 license that can be found in the LICENSE file.
 '''
@@ -82,9 +82,7 @@ class Drawing:
 
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for fill, commands in self.shapes:
-            mask = Image.new('L', (width * samples, height * samples), 0)
-            for outline in _outlines(commands):
-                ImageDraw.Draw(mask).polygon([(x * scale, y * scale) for x, y in outline], 255)
+            mask = _fill(_outlines(commands), scale, (width * samples, height * samples))
             layer = Image.new('RGBA', (width, height), color or fill)
             layer.putalpha(mask.reduce(samples))
             image = Image.alpha_composite(image, layer)
@@ -190,6 +188,21 @@ def _outlines(commands):
     assert not outline, 'every outline has to be closed'
 
 
+def _fill(outlines, scale, size):
+    """
+    Returns a mask of the outlines with the nonzero rule: one inside another is a hole
+    if it turns the other way. No outline may cross itself.
+    """
+    turns = [Image.new('L', size, 0), Image.new('L', size, 0)]
+    for outline in outlines:
+        area = sum(x0 * y1 - x1 * y0
+                   for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]))
+        layer = Image.new('L', size, 0)
+        ImageDraw.Draw(layer).polygon([(x * scale, y * scale) for x, y in outline], 1)
+        turns[area > 0] = ImageChops.add(turns[area > 0], layer)
+    return ImageChops.difference(*turns).point(lambda turn: 255 if turn else 0)
+
+
 def _points(commands):
     return [point for outline in _outlines(commands) for point in outline]
 
@@ -213,7 +226,7 @@ def _ico(images):
 
 
 def draw():
-    """Returns the contents of each of Helium's logo files, drawn with Ink's logo"""
+    """Returns the contents of each of Helium's logo files, drawn with Punku's logo"""
     app, small, page = map(Drawing.load, ('app', 'small', 'document'))
     # The logo in the interface has no margin of its own.
     mark = Drawing.load('mark').fitted(0.96)
@@ -233,7 +246,7 @@ def draw():
     def logo(scale, color):
         image = Image.new('RGBA', (140 * scale, 32 * scale), (0, 0, 0, 0))
         image.alpha_composite(mark.render(30 * scale, color=color), (scale, scale))
-        image.alpha_composite(wordmark.render(37 * scale, 22 * scale, color=color),
+        image.alpha_composite(wordmark.render(77 * scale, 22 * scale, color=color),
                               (38 * scale, 5 * scale))
         return image
 
@@ -266,12 +279,12 @@ def destinations(lists):
 
 
 def install(tree, lists):
-    """Writes Ink's logo over Helium's in the source tree"""
+    """Writes Punku's logo over Helium's in the source tree"""
     files = draw()
     targets = [(target, asset) for asset, target in destinations(lists)]
     unknown = sorted({asset for _, asset in targets} - set(files))
     if unknown:
-        raise ValueError(f"Helium has logos that ink/branding.py doesn't draw: {unknown}")
+        raise ValueError(f"Helium has logos that punku/branding.py doesn't draw: {unknown}")
 
     # The welcome page is downloaded with its own copy.
     targets.append(('components/helium_onboarding/public/favicon.png',
@@ -282,4 +295,4 @@ def install(tree, lists):
         if not path.parent.is_dir():
             raise ValueError(f"{path.parent} doesn't exist; did Chromium move {path.name}?")
         path.write_bytes(files[asset])
-    print(f"Installed Ink's logo in {len(targets)} places")
+    print(f"Installed Punku's logo in {len(targets)} places")

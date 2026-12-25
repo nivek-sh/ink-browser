@@ -495,8 +495,8 @@ helium/windows/updater/build-wiring.patch
 helium/windows/updater/register.patch
 helium/windows/updater/helper.patch
 helium/windows/updater/update-notifications.patch
-ink/identity.patch
-ink/scheme.patch
-ink/product-name.patch
-ink/welcome-page.patch
-ink/no-services.patch
+punku/identity.patch
+punku/scheme.patch
+punku/product-name.patch
+punku/welcome-page.patch
+punku/no-services.patch

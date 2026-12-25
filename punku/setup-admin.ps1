@@ -1,11 +1,11 @@
-# Copyright 2026 The Ink Authors
+# Copyright 2026 The Punku Authors
 # You can use, redistribute, and/or modify this source code under
 # the terms of the GPL-3.0 license that can be found in the LICENSE file.
 
 <#
 .SYNOPSIS
-Installs the parts of Ink's Windows build environment that need administrator
-rights. `ink.ps1 bootstrap` does the rest without them.
+Installs the parts of Punku's Windows build environment that need administrator
+rights. `punku.ps1 bootstrap` does the rest without them.
 
 .DESCRIPTION
 Every step is skipped when it is already done, so it is safe to run again:
@@ -71,7 +71,7 @@ function Install-Debuggers {
     }
     Write-Host '==> Installing the Windows SDK debugging tools'
     # The same installer as in Helium's setup and CI.
-    $installer = "$env:TEMP\ink-winsdksetup.exe"
+    $installer = "$env:TEMP\punku-winsdksetup.exe"
     Invoke-WebRequest -UseBasicParsing -OutFile $installer 'https://go.microsoft.com/fwlink/?linkid=2370315'
     $signature = Get-AuthenticodeSignature $installer
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
@@ -91,9 +91,9 @@ try {
     Enable-DeveloperMode
     Install-Toolchain
     Install-Debuggers
-    Write-Host 'INK-SETUP: OK'
+    Write-Host 'PUNKU-SETUP: OK'
 } catch {
-    Write-Host "INK-SETUP: FAILED: $_"
+    Write-Host "PUNKU-SETUP: FAILED: $_"
     exit 1
 } finally {
     if ($Log) { Stop-Transcript | Out-Null }

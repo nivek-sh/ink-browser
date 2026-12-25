@@ -4,7 +4,7 @@
  sys.path.insert(1, os.path.join(BASEDIR, '../../../../tools/grit'))
  sys.path.insert(2, os.path.join(BASEDIR, '../../../../tools/python'))
  
-+from grit import ink_name  # noqa: E402
++from grit import punku_name  # noqa: E402
  from grit.extern import tclib  # noqa: E402
  
  
@@ -14,7 +14,7 @@
        sys.exit(1)
 +
 +    for item in translated_strings:
-+      item.translation = ink_name.replace(
++      item.translation = punku_name.replace(
 +        item.translation,
 +        item.language,
 +        lambda: source_strings[item.resource_id_str]['text'],
@@ -28,7 +28,7 @@
  ../../../../tools/grit/grit/extern/FP.py
  ../../../../tools/grit/grit/extern/__init__.py
  ../../../../tools/grit/grit/extern/tclib.py
-+../../../../tools/grit/grit/ink_name.py
++../../../../tools/grit/grit/punku_name.py
  create_string_rc.py
 --- a/tools/grit/grit/node/message.py
 +++ b/tools/grit/grit/node/message.py
@@ -36,7 +36,7 @@
  
  from grit import clique
  from grit import exception
-+from grit import ink_name
++from grit import punku_name
  from grit import tclib
  from grit import util
  
@@ -46,7 +46,7 @@
      msg = msg.replace('\ufeff', '')
 -    return msg.replace('[GRITLANGCODE]', lang)
 +    msg = msg.replace('[GRITLANGCODE]', lang)
-+    return ink_name.replace(
++    return punku_name.replace(
 +      msg, lang, lambda: self.clique.GetMessage().GetRealContent()
 +    )
  

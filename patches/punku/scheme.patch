@@ -5,7 +5,7 @@
  // Hardcode these constants to avoid dependences on //chrome and //content.
  const char kChromeUIScheme[] = "chrome";
 -const char kHeliumUIScheme[] = "helium";
-+const char kHeliumUIScheme[] = "ink";
++const char kHeliumUIScheme[] = "punku";
  const char kDevToolsScheme[] = "devtools";
  const char kChromeUIDefaultHost[] = "version";
  const char kViewSourceScheme[] = "view-source";
@@ -16,7 +16,7 @@
          url, format_types & ~kFormatReplaceChromeProtocol, unescape_rules,
          new_parsed, prefix_end, adjustments);
 -    base::ReplaceFirstSubstringAfterOffset(&result, 0, u"chrome", u"helium");
-+    base::ReplaceFirstSubstringAfterOffset(&result, 0, u"chrome", u"ink");
++    base::ReplaceFirstSubstringAfterOffset(&result, 0, u"chrome", u"punku");
      return result;
    }
  
@@ -27,7 +27,7 @@
    const std::u16string kAbout =
        base::StrCat({url::kAboutScheme16, url::kStandardSchemeSeparator16});
 -  const std::u16string embedderAbout = u"helium://";
-+  const std::u16string embedderAbout = u"ink://";
++  const std::u16string embedderAbout = u"punku://";
  
    const int kUrl = ACMatchClassification::URL;
    const int kMatch = kUrl | ACMatchClassification::MATCH;
@@ -36,7 +36,7 @@
           client_->GetBuiltinsToProvideAsUserTypes()) {
        DCHECK(url.starts_with(u"chrome://"));
 -      AddBuiltinMatch(std::u16string(url).replace(0, 6, u"helium"),
-+      AddBuiltinMatch(std::u16string(url).replace(0, 6, u"ink"),
++      AddBuiltinMatch(std::u16string(url).replace(0, 6, u"punku"),
                        std::u16string(), styles);
      }
    } else {
@@ -47,7 +47,7 @@
  inline constexpr char kChromeErrorScheme[] = "chrome-error";
  inline constexpr char kChromeUIScheme[] = "chrome";  // Used for WebUIs.
 -inline constexpr char kHeliumUIScheme[] = "helium";  // also used for webuis :3
-+inline constexpr char kHeliumUIScheme[] = "ink";  // also used for webuis :3
++inline constexpr char kHeliumUIScheme[] = "punku";  // also used for webuis :3
  inline constexpr char kChromeNativeScheme[] = "chrome-native";
  inline constexpr char kChromeUIUntrustedScheme[] = "chrome-untrusted";
  inline constexpr char kViewSourceScheme[] = "view-source";
@@ -59,8 +59,8 @@
      const protocol = new URL(normalizeURL(data.tab.url)).protocol;
 -    if (protocol === 'chrome:' || protocol === 'helium:') {
 -      this.$.secondaryTextInner.prepend(document.createTextNode('helium://'));
-+    if (protocol === 'chrome:' || protocol === 'ink:') {
-+      this.$.secondaryTextInner.prepend(document.createTextNode('ink://'));
++    if (protocol === 'chrome:' || protocol === 'punku:') {
++      this.$.secondaryTextInner.prepend(document.createTextNode('punku://'));
      }
    }
  

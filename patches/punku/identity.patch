@@ -5,7 +5,7 @@
    CHECK(product_info);
  
 -  const char* product_name = "Helium";
-+  const char* product_name = "Ink";
++  const char* product_name = "Punku";
  
  #if BUILDFLAG(IS_ANDROID)
    std::string_view version = version_info::GetVersionNumber();
@@ -21,11 +21,11 @@
  // The brand-specific product name to be included as a component of the install
  // and user data directory paths.
 -inline constexpr wchar_t kProductPathName[] = L"Helium";
-+inline constexpr wchar_t kProductPathName[] = L"Ink";
++inline constexpr wchar_t kProductPathName[] = L"Punku";
  
  // The brand-specific safe browsing client name.
 -inline constexpr char kSafeBrowsingName[] = "helium";
-+inline constexpr char kSafeBrowsingName[] = "ink";
++inline constexpr char kSafeBrowsingName[] = "punku";
  
  // Note: This list of indices must be kept in sync with the brand-specific
  // resource strings in chrome/installer/util/prebuild/create_string_rc.
@@ -38,19 +38,19 @@
 -        .base_app_id = L"Helium",                // A distinct base_app_id.
 -        .browser_prog_id_prefix = L"HeliumHTM",  // Browser ProgID prefix.
 +            L"{A4AFA988-E6B8-4443-9D90-B90BADFA2206}",
-+        .base_app_name = L"Ink",                 // A distinct base_app_name.
-+        .base_app_id = L"Ink",                   // A distinct base_app_id.
-+        .browser_prog_id_prefix = L"InkHTM",     // Browser ProgID prefix.
++        .base_app_name = L"Punku",               // A distinct base_app_name.
++        .base_app_id = L"Punku",                 // A distinct base_app_id.
++        .browser_prog_id_prefix = L"PunkuHTM",   // Browser ProgID prefix.
          .browser_prog_id_description =
 -            L"Helium HTML Document",  // Browser ProgID description.
 -        .direct_launch_url_scheme = "helium",
 -        .pdf_prog_id_prefix = L"HeliumPDF",  // PDF ProgID prefix.
-+            L"Ink HTML Document",  // Browser ProgID description.
-+        .direct_launch_url_scheme = "ink-browser",
-+        .pdf_prog_id_prefix = L"InkPDF",     // PDF ProgID prefix.
++            L"Punku HTML Document",  // Browser ProgID description.
++        .direct_launch_url_scheme = "punku-browser",
++        .pdf_prog_id_prefix = L"PunkuPDF",   // PDF ProgID prefix.
          .pdf_prog_id_description =
 -            L"Helium PDF Document",  // PDF ProgID description.
-+            L"Ink PDF Document",  // PDF ProgID description.
++            L"Punku PDF Document",  // PDF ProgID description.
          .active_setup_guid =
 -            L"{FB68A146-637A-48C2-A0C4-1565DE45FEBD}",  // Active Setup
 +            L"{A4AFA988-E6B8-4443-9D90-B90BADFA2206}",  // Active Setup
@@ -119,7 +119,7 @@
  #else
    static const wchar_t kRegistryChromePolicyKey[] =
 -      L"SOFTWARE\\Policies\\Helium";
-+      L"SOFTWARE\\Policies\\Ink";
++      L"SOFTWARE\\Policies\\Punku";
  #endif
    static const wchar_t kMetricsReportingEnabled[] = L"MetricsReportingEnabled";
  
@@ -130,7 +130,7 @@
  CHROME_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Google\\\\Chrome'
  CHROME_FOR_TESTING_POLICY_KEY = CHROME_POLICY_KEY + ' for Testing'
 -CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Helium'
-+CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Ink'
++CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Punku'
  PLATFORM_STRINGS = {
    'chrome_frame': ['win'],
    'chrome_os': ['chrome_os'],
@@ -144,13 +144,13 @@
 -PRODUCT_INSTALLER_FULLNAME=Helium Installer
 -PRODUCT_INSTALLER_SHORTNAME=Helium Installer
 -COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Helium Authors. All rights reserved.
-+COMPANY_FULLNAME=The Ink Authors
-+COMPANY_SHORTNAME=The Ink Authors
-+PRODUCT_FULLNAME=Ink
-+PRODUCT_SHORTNAME=Ink
-+PRODUCT_INSTALLER_FULLNAME=Ink Installer
-+PRODUCT_INSTALLER_SHORTNAME=Ink Installer
-+COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Ink, Helium and Chromium Authors. All rights reserved.
++COMPANY_FULLNAME=The Punku Authors
++COMPANY_SHORTNAME=The Punku Authors
++PRODUCT_FULLNAME=Punku
++PRODUCT_SHORTNAME=Punku
++PRODUCT_INSTALLER_FULLNAME=Punku Installer
++PRODUCT_INSTALLER_SHORTNAME=Punku Installer
++COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Punku, Helium and Chromium Authors. All rights reserved.
  MAC_BUNDLE_ID=net.imput.helium
  MAC_CREATOR_CODE=Cr24
  MAC_TEAM_ID=S4Q33XPHB4
@@ -163,7 +163,7 @@
 -#if defined(OFFICIAL_BUILD)
 -  return "https://crash.helium.computer/crash";
 -#else
-+  // Ink has no crash server, and its crashes aren't Helium's to look into.
++  // Punku has no crash server, and its crashes aren't Helium's to look into.
    return std::string();
 -#endif
  }
@@ -176,7 +176,7 @@
      config = {
        'build': 'chromium',
 -      'app_name': 'Helium' if sys.platform == 'win32' else 'Chromium',
-+      'app_name': 'Ink' if sys.platform == 'win32' else 'Chromium',
++      'app_name': 'Punku' if sys.platform == 'win32' else 'Chromium',
        'doc_url': 'https://chromeenterprise.google/policies/',
        'frame_name': 'Chromium Frame',
        'os_name': 'ChromiumOS',
@@ -185,15 +185,15 @@
          'win': {
 -          'reg_mandatory_key_name': 'Software\\Policies\\Helium',
 -          'reg_recommended_key_name': 'Software\\Policies\\Helium\\Recommended',
-+          'reg_mandatory_key_name': 'Software\\Policies\\Ink',
-+          'reg_recommended_key_name': 'Software\\Policies\\Ink\\Recommended',
++          'reg_mandatory_key_name': 'Software\\Policies\\Punku',
++          'reg_recommended_key_name': 'Software\\Policies\\Punku\\Recommended',
            'mandatory_category_path': ['chromium'],
            'recommended_category_path': ['chromium_recommended'],
            'category_path_strings': {
 -            'chromium': 'Helium',
 -            'chromium_recommended': 'Helium - {doc_recommended}',
-+            'chromium': 'Ink',
-+            'chromium_recommended': 'Ink - {doc_recommended}',
++            'chromium': 'Punku',
++            'chromium_recommended': 'Punku - {doc_recommended}',
            },
            'namespace': 'Chromium.Policies.Chromium',
          },
@@ -204,12 +204,12 @@
      const GURL& url) {
    if (!url.has_host() || url.HostIsIPAddress()) {
 -    return u"helium_screenshot.png";
-+    return u"ink_screenshot.png";
++    return u"punku_screenshot.png";
    }
  
    return base::ASCIIToUTF16(
 -      base::StrCat({"helium_screenshot_", url.GetHost(), ".png"}));
-+      base::StrCat({"ink_screenshot_", url.GetHost(), ".png"}));
++      base::StrCat({"punku_screenshot_", url.GetHost(), ".png"}));
  }
  
  void ScreenshotCapturedBubble::DownloadButtonPressed() {

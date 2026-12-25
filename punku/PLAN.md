@@ -1,6 +1,6 @@
-# Plan de Ink
+# Plan de Punku
 
-Ink es Helium con la experiencia de Zen: espacios, sesiones que no se pierden, contenedores bien
+Punku es Helium con la experiencia de Zen: espacios, sesiones que no se pierden, contenedores bien
 integrados y una interfaz que cada quien deja a su medida. No tocamos el motor (Blink, V8, red):
 solo la capa de interfaz y de gestión de pestañas.
 
@@ -38,33 +38,33 @@ Las versiones menores deberían ser casi automáticas. El trabajo real llega con
 
 ```
 main   ── espejo exacto de Helium. Nunca se toca. El botón "Sync fork" de GitHub funciona.
-ink    ── release de Helium + nuestros commits encima. Es la rama de trabajo.
+punku  ── release de Helium + nuestros commits encima. Es la rama de trabajo.
 ```
 
 - **Rebasamos sobre la release de Windows, no sobre `main` de Helium.** Cada release de
   `helium-windows` fija el commit exacto del core con el que se compiló. No todas las versiones
   del core llegan a Windows (la 0.23.2 no llegó), así que seguir el core a secas sería
   construir sobre algo que nadie publicó.
-- **`ink/upstream.json` guarda esa pareja.** Cualquiera reproduce la misma compilación.
-- **Un solo comando:** `.\ink\ink.ps1 sync`. Busca la última release estable, etiqueta el estado
-  anterior (`ink-before-<versión>`), rebasa y actualiza los pines.
-- **Cada versión de Ink que publiquemos lleva su tag**, porque `ink` se reescribe en cada rebase.
-  Los tags son la historia permanente.
+- **`punku/upstream.json` guarda esa pareja.** Cualquiera reproduce la misma compilación.
+- **Un solo comando:** `.\punku\punku.ps1 sync`. Busca la última release estable, etiqueta el
+  estado anterior (`punku-before-<versión>`), rebasa y actualiza los pines.
+- **Cada versión de Punku que publiquemos lleva su tag**, porque `punku` se reescribe en cada
+  rebase. Los tags son la historia permanente.
 
 ### Por qué no las alternativas
 
 | Alternativa | Problema |
 |---|---|
-| `git merge` de Helium en cada versión | Nuestros cambios se mezclan con los suyos y deja de verse qué es Ink |
+| `git merge` de Helium en cada versión | Nuestros cambios se mezclan con los suyos y deja de verse qué es Punku |
 | Fork de `helium-windows` también | Dos repos que rebasar. No hace falta: lo usamos sin modificar, fijado a su tag |
 | Repo aparte solo con nuestros parches | Limpio, pero deja de ser un fork y perdemos sus herramientas y su CI |
 | Fork del código completo de Chromium | Decenas de GB de historia y perdemos el trabajo de parches de Helium |
 
 ### Reglas para que rebasar sea barato
 
-1. **El código nuevo va en archivos nuevos:** `chromium/chrome/browser/ui/ink/` y similares.
+1. **El código nuevo va en archivos nuevos:** `chromium/chrome/browser/ui/punku/` y similares.
 2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
-3. **Un parche por función**, en `patches/ink/`, siempre al final de `series`.
+3. **Un parche por función**, en `patches/punku/`, siempre al final de `series`.
 4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima. Sus
    archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en dos sitios: las
    direcciones de `helium_services_helpers.*` y el nombre en `extstore_fixups/chrome-webstore.js`.
@@ -100,7 +100,7 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 Cada pestaña lleva el identificador de su espacio, y la barra muestra solo las del activo. Es el
 modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entre ventanas.
 
-- `InkWorkspaceService` (uno por perfil) guarda la lista: nombre, icono, tema, contenedor por
+- `PunkuWorkspaceService` (uno por perfil) guarda la lista: nombre, icono, tema, contenedor por
   defecto y orden.
 - El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
   mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio.
@@ -122,7 +122,7 @@ pestaña nueva, así que ahí entra "el contenedor del espacio activo". Después
 
 ### Sesiones
 
-Hoy, si la sesión se corrompe, se pierde todo. `InkSessionStore` guardará instantáneas en JSON
+Hoy, si la sesión se corrompe, se pierde todo. `PunkuSessionStore` guardará instantáneas en JSON
 dentro del perfil: automáticas con rotación, y manuales con nombre. Restaurar reutiliza la carga
 perezosa de Helium, así que abrir 200 pestañas no carga 200 páginas. Las ventanas de incógnito
 nunca se guardan.
@@ -134,7 +134,7 @@ Helium acaba de reunir los colores en `helium_chrome_color_mixer.cc` y las medid
 
 ```json
 {
-  "name": "Tinta",
+  "name": "Noche",
   "colors": { "frame": "#101014", "accent": "#7c5cff" },
   "gradient": { "angle": 135, "stops": ["#1a1333", "#0d1b2a"] },
   "shape": { "buttonRadius": 7, "menuRadius": 8, "contentRadius": 10 },
@@ -160,8 +160,8 @@ espacio.
 Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumplir su "hecho".
 
 ### Fase 0: cimientos
-- [x] Fork en `nivek-sh/ink-browser` y rama `ink` sobre la última release
-- [x] Entorno de Windows y comandos (`ink/ink.ps1`)
+- [x] Fork en `nivek-sh/punku-browser` y rama `punku` sobre la última release
+- [x] Entorno de Windows y comandos (`punku/punku.ps1`)
 - [x] `sync` probado de 0.23.3 a 0.23.4, con y sin conflictos
 - [x] Primera compilación completa de Helium sin cambios: abre y navega
 - [ ] Acción diaria en GitHub: prueba el rebase y valida los parches; si falla, abre un issue
@@ -170,15 +170,18 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 
 ### Fase 1: identidad
 - [x] Nombre, iconos y carpeta de datos propios, con identificadores de instalación nuevos.
-      Sin esto, Ink y Helium instalados a la vez se pisan
-- [x] Sustitución de textos: «Chromium» y «Helium» pasan a «Ink», y `helium://` a `ink://`
+      Sin esto, Punku y Helium instalados a la vez se pisan
+- [x] Sustitución de textos: «Chromium» y «Helium» pasan a «Punku», y `helium://` a `punku://`
 - [x] Informes de fallos sin enviar a Helium
 - [x] Ningún contacto con los servidores de Helium: servicios apagados, sus direcciones fuera del
       código, y ni la bienvenida ni Ajustes los ofrecen. La compilación se para si una versión nueva
       de Helium añade otra dirección
-- [ ] Las descripciones de `ink://flags` aún dicen «Helium»
+- [x] Cambio de nombre de Ink a Punku («puerta» en quechua), porque browser.ink ya es un navegador
+      llamado Ink
+- [x] Logo definitivo: una P que es a la vez una puerta que se abre
+- [ ] Las descripciones de `punku://flags` aún dicen «Helium»
 
-**Hecho:** Ink y Helium se usan a la vez sin compartir nada, y Ink no contacta con Helium.
+**Hecho:** Punku y Helium se usan a la vez sin compartir nada, y Punku no contacta con Helium.
 
 ### Fase 2: espacios
 - [ ] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar
@@ -211,8 +214,10 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 ### Fase 6: servicios propios
 Mientras no existan:
 - No se instalan ni se actualizan extensiones desde la tienda.
-- uBlock bloquea menos. De las 22 listas activas, 14 se quedan en la copia que trae Ink y 8 están
+- uBlock bloquea menos. De las 22 listas activas, 14 se quedan en la copia que trae Punku y 8 están
   vacías (AdGuard, avisos de cookies y molestias), porque solo llegan por el servidor de Helium.
+  Las de cada idioma no pasan por él: en español, uBlock descarga dos directamente de Adblock Plus y
+  AdGuard.
 - No hay `!bangs`, notificaciones push, lista de certificados revocados al día ni aviso de redes con
   página de acceso.
 
@@ -222,13 +227,13 @@ Tareas:
 - [ ] Servidores de componentes, de notificaciones y de detección de redes, con nuestra propia clave
       de firma
 - [ ] Poner nuestras direcciones en `helium_services_helpers.*` y quitar
-      `patches/ink/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida
+      `patches/punku/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida
 - [ ] Condiciones de uso y política de privacidad propias, enlazadas en la bienvenida
 
 **Hecho:** se instala una extensión de la tienda pasando solo por nuestros servidores.
 
 ### Fase 7: publicar
-- [ ] Instalar Ink de verdad junto a Helium. Hasta entonces se usa sin instalar
+- [ ] Instalar Punku de verdad junto a Helium. Hasta entonces se usa sin instalar
 - [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
       (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
 - [ ] Compilación en la nube
@@ -243,13 +248,14 @@ Tareas:
 2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
    no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
 3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
-4. **Marca.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado a otros.
+4. **Marca y dominio.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado
+   a otros, y registrar un dominio: `punku.link` y `browser.link` estaban sin registrar el 2026-12-25.
 5. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
    patrocinados y divide la compilación en etapas. Al principio, en local.
 
 ## 8. Licencia
 
-Helium es GPL-3.0, así que **Ink también lo es** y el código de lo que publiquemos debe ser
+Helium es GPL-3.0, así que **Punku también lo es** y el código de lo que publiquemos debe ser
 público. Los contenedores vienen de Brave (MPL-2.0) y conservan sus cabeceras. El nombre y los
 logos de Helium no se usan en nada que publiquemos.
 

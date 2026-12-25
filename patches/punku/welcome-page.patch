@@ -19,7 +19,7 @@
          IconArrowLeft,
          IconCheck,
      } from "@imput/helium-prism";
-+    import InkLogo from "../components/InkLogo.svelte";
++    import PunkuLogo from "../components/PunkuLogo.svelte";
      import { s } from "../lib/strings";
      import { setPref, openNewTab } from "../lib/browser";
      import { currentPage, previousPage } from "../lib/onboarding-flow";
@@ -28,7 +28,7 @@
              <div id="finish-logo-text">
                  <div id="finish-logo">
 -                    <HeliumLogo height="64px" />
-+                    <InkLogo height="64px" />
++                    <PunkuLogo height="64px" />
                  </div>
                  <div id="finish-text">
                      <h1>{s.finish.title}</h1>
@@ -43,7 +43,7 @@
          IconCheck,
          Link,
      } from "@imput/helium-prism";
-+    import InkLogo from "../components/InkLogo.svelte";
++    import PunkuLogo from "../components/PunkuLogo.svelte";
      import { s } from "../lib/strings";
      import { parseLocalizedString } from "../lib/i18n";
      import { setPref, acceptLatestSchema, openNewTab } from "../lib/browser";
@@ -52,7 +52,7 @@
  {#if introLogoVisible}
      <div id="welcome-logo-intro">
 -        <HeliumLogo height="84px" />
-+        <InkLogo height="84px" />
++        <PunkuLogo height="84px" />
      </div>
  {/if}
  
@@ -61,7 +61,7 @@
              <div id="welcome-logo-text">
                  <div id="welcome-logo" class:visible={finalLogoVisible}>
 -                    <HeliumLogo height="48px" />
-+                    <InkLogo height="48px" />
++                    <PunkuLogo height="48px" />
                  </div>
                  <div id="welcome-text">
                      <h1>
