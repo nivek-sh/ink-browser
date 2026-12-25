@@ -35,6 +35,8 @@ COMPONENT_EXPORT(HELIUM) bool ShouldAccessConnectivityCheck(const PrefService& p
 COMPONENT_EXPORT(HELIUM) GURL GetServicesBaseURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetDummyURL();
 COMPONENT_EXPORT(HELIUM) GURL GetExtensionUpdateURL(const PrefService& prefs);
+// Whether a request goes to the Chrome Web Store itself rather than to a proxy.
+COMPONENT_EXPORT(HELIUM) bool IsWebstoreServerURL(const GURL& url);
 COMPONENT_EXPORT(HELIUM) GURL GetWebstoreSnippetURL(const PrefService& prefs, std::string_view id);
 COMPONENT_EXPORT(HELIUM) GURL GetSpellcheckURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetBrowserUpdateURL(const PrefService& prefs);

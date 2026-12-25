@@ -80,6 +80,9 @@ dependen de ellos. Antes de compilar, `check_servers` en `punku/punku.py` busca 
 Helium y se para si aparece una que no conoce. Entonces hay que ver qué hace: si conecta, se quita;
 si no, se añade a `HELIUM_ADDRESSES` con el motivo.
 
+Las extensiones se instalan y se actualizan directamente desde Google. `patches/punku/webstore.patch`
+añade la versión que Google exige y quita las cookies, para que no sepa de qué cuenta son.
+
 ## Actualizar a la última versión de Helium
 
 ```powershell

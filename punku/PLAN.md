@@ -104,15 +104,21 @@ modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entr
   defecto y orden.
 - El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
   mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio.
-- **Lo difícil es ocultar pestañas.** Ctrl+1…9, "cerrar las demás" o "siguiente pestaña" trabajan
-  por posición y deben ignorar las ocultas. Chromium ya resolvió algo casi igual: el modo de
-  enfocar un grupo (`EnterFocusMode`, apagado por defecto), que muestra solo una parte de la barra.
-  Los sitios donde consulta `GetFocusedGroup()` son el mapa de lo que hay que tocar.
-- No usamos ese modo directamente: un espacio sería un grupo, los grupos no se anidan, y
-  perderíamos los grupos dentro de cada espacio.
-
-**Riesgo:** es la función que más toca archivos calientes. Por eso la fase 2 empieza con un
-prototipo desechable que mida cuántos hacen falta.
+- **Ocultar pestañas** parecía lo difícil: Ctrl+1…9, "cerrar las demás" o "siguiente pestaña"
+  trabajan por posición y deben ignorar las ocultas. El prototipo (2026-12-25) lo hizo con 32 líneas
+  en 8 archivos de Chromium, cuatro de ellos listas de compilación:
+  - El modelo ya se salta las pestañas de los grupos plegados. Basta con que `IsTabCollapsed` y sus
+    parientes digan lo mismo de las de otro espacio.
+  - La barra vertical ya deja sin hueco las vistas ocultas. Basta con `SetVisible(false)`.
+  - Al activarse una pestaña oculta, por lo que sea, la ventana pasa a su espacio. Así la pestaña
+    activa siempre se ve.
+- **Lo que el prototipo dejó fuera:** guardar la sesión (3 archivos, los mismos que los pins de
+  Helium), la barra horizontal (2 más, `tab_strip_layout_helper.cc` y `tab_container.cc`), arrastrar,
+  grupos y pestañas divididas, y seleccionar con Mayús, que hoy marcaría también las ocultas que haya
+  en medio.
+- Chromium tiene un modo parecido, el de enfocar un grupo (`EnterFocusMode`, apagado por defecto).
+  No lo usamos: un espacio sería un grupo, los grupos no se anidan, y perderíamos los grupos dentro
+  de cada espacio.
 
 ### Contenedores
 
@@ -176,6 +182,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Ningún contacto con los servidores de Helium: servicios apagados, sus direcciones fuera del
       código, y ni la bienvenida ni Ajustes los ofrecen. La compilación se para si una versión nueva
       de Helium añade otra dirección
+- [x] Extensiones de la tienda, pedidas directamente a Google y sin cookies: ve la IP, qué extensiones
+      hay y sus versiones, pero no la cuenta
 - [x] Cambio de nombre de Ink a Punku («puerta» en quechua), porque browser.ink ya es un navegador
       llamado Ink
 - [x] Logo definitivo: una P que es a la vez una puerta que se abre
@@ -184,7 +192,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** Punku y Helium se usan a la vez sin compartir nada, y Punku no contacta con Helium.
 
 ### Fase 2: espacios
-- [ ] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar
+- [x] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar (8)
 - [ ] Servicio, persistencia y selector en la barra lateral
 - [ ] Atajos, mover pestañas entre espacios, pins por espacio y Essentials
 - [ ] Contenedor por defecto en cada espacio
@@ -213,7 +221,6 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 
 ### Fase 6: servicios propios
 Mientras no existan:
-- No se instalan ni se actualizan extensiones desde la tienda.
 - uBlock bloquea menos. De las 22 listas activas, 14 se quedan en la copia que trae Punku y 8 están
   vacías (AdGuard, avisos de cookies y molestias), porque solo llegan por el servidor de Helium.
   Las de cada idioma no pasan por él: en español, uBlock descarga dos directamente de Adblock Plus y
@@ -227,7 +234,8 @@ Tareas:
 - [ ] Servidores de componentes, de notificaciones y de detección de redes, con nuestra propia clave
       de firma
 - [ ] Poner nuestras direcciones en `helium_services_helpers.*` y quitar
-      `patches/punku/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida
+      `patches/punku/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida.
+      Las extensiones pasan de Google a nuestro servidor, y sobra `patches/punku/webstore.patch`
 - [ ] Condiciones de uso y política de privacidad propias, enlazadas en la bienvenida
 
 **Hecho:** se instala una extensión de la tienda pasando solo por nuestros servidores.
@@ -241,10 +249,9 @@ Tareas:
 
 ## 7. Decisiones pendientes
 
-1. **Extensiones y listas de uBlock hasta la fase 6.** Se podrían pedir directamente a sus fuentes:
-   las extensiones a Google, como hace Chrome, y las listas a los servidores públicos de uBlock,
-   como hace el uBlock normal. Todo volvería a funcionar, pero esas fuentes verían la IP de cada
-   quien, y Google, además, qué extensiones usa.
+1. **Listas de uBlock hasta la fase 6.** Se podrían pedir a los servidores públicos de uBlock, como
+   hace el uBlock normal. Bloquearía igual que él, pero esos servidores verían la IP de cada quien.
+   Con las extensiones ya se decidió así: se piden directamente a Google.
 2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
    no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
 3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.

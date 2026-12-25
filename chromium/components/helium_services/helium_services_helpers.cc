@@ -40,6 +40,12 @@ constexpr const char kUpdatePath[] =
 constexpr const char kUpdateServerUrlCommandLine[] = "custom-update-server-url";
 #endif
 
+// Until Punku has a proxy of its own, extensions come from Google's servers.
+constexpr char kWebstoreUpdateURL[] =
+    "https://clients2.google.com/service/update2/crx";
+constexpr char kWebstoreSnippetURL[] =
+    "https://chromewebstore.googleapis.com/v2/items/%s:fetchItemSnippet";
+
 std::optional<GURL> GetValidUserOverridenURL(std::string_view user_url_) {
     if (user_url_.empty()) {
         return std::nullopt;
@@ -83,8 +89,12 @@ bool ShouldAccessServices(const PrefService& prefs) {
 }
 
 bool ShouldAccessExtensionService(const PrefService& prefs) {
-    return ShouldAccessServices(prefs) &&
-            prefs.GetBoolean(prefs::kHeliumExtProxyEnabled);
+    return prefs.GetBoolean(prefs::kHeliumExtProxyEnabled);
+}
+
+// Whether the user has set up a server that extensions are proxied through.
+bool HasExtensionProxy(const PrefService& prefs) {
+    return ShouldAccessServices(prefs) && GetValidUserOverridenURL(prefs);
 }
 
 bool ShouldAccessDictionaryService(const PrefService& prefs) {
@@ -128,12 +138,24 @@ GURL GetExtensionUpdateURL(const PrefService& prefs) {
         return GetDummyURL();
     }
 
+    if (!HasExtensionProxy(prefs)) {
+        return GURL(kWebstoreUpdateURL);
+    }
+
     return GetServicesBaseURL(prefs).Resolve("/ext/");
+}
+
+bool IsWebstoreServerURL(const GURL& url) {
+    return url.host() == GURL(kWebstoreUpdateURL).host();
 }
 
 GURL GetWebstoreSnippetURL(const PrefService& prefs, std::string_view id) {
     if (!ShouldAccessExtensionService(prefs)) {
         return GetDummyURL();
+    }
+
+    if (!HasExtensionProxy(prefs)) {
+        return GURL(base::StringPrintf(kWebstoreSnippetURL, id));
     }
 
     return GetServicesBaseURL(prefs).Resolve(
