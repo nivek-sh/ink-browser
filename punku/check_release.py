@@ -72,6 +72,7 @@ def check_repository():
 
 def get_sources(patches):
     """Unpacks the files that the patches change, rather than all of Chromium"""
+    CACHE.mkdir(parents=True, exist_ok=True)
     for ini in ('downloads.ini', 'deps.ini'):
         run(sys.executable, 'utils/downloads.py', 'retrieve', '-i', ini, '-c', CACHE,
             '--hide-progress-bar')
