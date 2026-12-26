@@ -36,6 +36,7 @@
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/animation/ink_drop.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
 #include "ui/views/view_class_properties.h"
@@ -58,7 +59,8 @@ int GetButtonSize() {
 }  // namespace
 
 // Looks like the other buttons of the tab strip, but only the active space has
-// a background.
+// a background. The one that tabs are dragged over looks like the pointer were
+// on it.
 class SpaceButton : public TabStripFlatEdgeButton {
   METADATA_HEADER(SpaceButton, TabStripFlatEdgeButton)
 
@@ -66,22 +68,19 @@ class SpaceButton : public TabStripFlatEdgeButton {
   explicit SpaceButton(const gfx::VectorIcon& icon) {
     SetCornerRadius(
         GetLayoutConstant(LayoutConstant::kVerticalTabCornerRadius));
-    SetForegroundColorId(kColorToolbarButtonIconDisabled);
     SetHorizontalAlignment(gfx::ALIGN_CENTER);
     SetImageLabelSpacing(kLabelPadding);
     SetLabelInsets(gfx::Insets::VH(0, kLabelPadding), gfx::Insets());
     SetShouldShowLabel(true);
-    SetPaintTransparent(true);
     UpdateIcon(ui::ImageModel::FromVectorIcon(icon));
+    UpdateColors();
   }
 
   void Update(const Space& space, const std::u16string& name, bool active) {
     space_ = space.id;
     active_ = active;
     UpdateIcon(ui::ImageModel::FromVectorIcon(*GetSpaceIcon(space.icon).icon));
-    SetForegroundColorId(active ? kColorNewTabButtonCRForegroundFrameActive
-                                : kColorToolbarButtonIconDisabled);
-    SetPaintTransparent(!active);
+    UpdateColors();
     SetLabelText(name);
     SetTooltipText(name);
     GetViewAccessibility().SetName(name);
@@ -91,19 +90,35 @@ class SpaceButton : public TabStripFlatEdgeButton {
                : ax::mojom::CheckedState::kFalse);
   }
 
+  void SetHighlighted(bool highlighted) {
+    highlighted_ = highlighted;
+    UpdateColors();
+    views::InkDrop::Get(this)->GetInkDrop()->SetHovered(highlighted);
+  }
+
   const std::string& space() const { return space_; }
   bool active() const { return active_; }
 
  private:
+  void UpdateColors() {
+    SetForegroundColorId(active_ || highlighted_
+                             ? kColorNewTabButtonCRForegroundFrameActive
+                             : kColorToolbarButtonIconDisabled);
+    SetPaintTransparent(!active_);
+  }
+
   std::string space_;
   bool active_ = false;
+  bool highlighted_ = false;
 };
 
 BEGIN_METADATA(SpaceButton)
 END_METADATA
 
 SpacesBar::SpacesBar(BrowserWindowInterface* browser, WindowSpaces* spaces)
-    : browser_(*browser), spaces_(spaces->GetWeakPtr()) {
+    : SpacesDropTarget(browser, spaces),
+      browser_(*browser),
+      spaces_(spaces->GetWeakPtr()) {
   SetProperty(views::kElementIdentifierKey, kSpacesElementId);
   GetViewAccessibility().SetRole(ax::mojom::Role::kToolbar);
   GetViewAccessibility().SetName(
@@ -234,6 +249,48 @@ void SpacesBar::ShowContextMenuForViewImpl(
                           views::MenuAnchorPosition::kTopLeft, source_type);
 }
 
+gfx::Rect SpacesBar::GetDropArea() const {
+  // The tabs pass over the margins on their way to the bar, which is at the
+  // foot of the tab strip.
+  const gfx::Rect tab_strip = parent()->GetBoundsInScreen();
+  const int top =
+      GetBoundsInScreen().y() - GetProperty(views::kMarginsKey)->top();
+  return gfx::Rect(tab_strip.x(), top, tab_strip.width(),
+                   tab_strip.bottom() - top);
+}
+
+bool SpacesBar::HighlightAt(const std::optional<gfx::Point>& point_in_screen) {
+  SpaceButton* target = nullptr;
+  if (point_in_screen) {
+    for (views::View* child : children()) {
+      auto* const button = views::AsViewClass<SpaceButton>(child);
+      if (!button->active() &&
+          button->GetBoundsInScreen().Contains(*point_in_screen)) {
+        target = button;
+      }
+    }
+  }
+  if (drop_button_ != target) {
+    if (drop_button_) {
+      drop_button_->SetHighlighted(false);
+    }
+    drop_button_ = target;
+    if (target) {
+      target->SetHighlighted(true);
+    }
+  }
+  return target != nullptr;
+}
+
+base::OnceClosure SpacesBar::TakeTabs(std::vector<tabs::TabHandle> tabs) {
+  if (drop_button_ == new_space_button_) {
+    return base::BindOnce(&WindowSpaces::ShowNewSpaceEditor, spaces_,
+                          std::move(tabs));
+  }
+  return base::BindOnce(&WindowSpaces::MoveTabsTo, spaces_,
+                        drop_button_->space(), std::move(tabs));
+}
+
 void SpacesBar::OnSpacesChanged() {
   UpdateButtons();
   // The views of the tabs may not have followed the model yet.
@@ -259,6 +316,9 @@ void SpacesBar::UpdateButtons() {
   const SpacesService& service = spaces_->service();
   const std::vector<Space>& spaces = service.spaces();
   const size_t old_count = buttons_.size();
+  if (buttons_.size() > spaces.size()) {
+    HighlightAt(std::nullopt);
+  }
   while (buttons_.size() > spaces.size()) {
     RemoveChildViewT(std::exchange(buttons_.back(), nullptr).get());
     buttons_.pop_back();

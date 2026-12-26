@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "base/numerics/safe_conversions.h"
 #include "chrome/browser/ui/layout_constants.h"
@@ -27,15 +28,20 @@ PinnedTabContainerViewVerticalLayout::~PinnedTabContainerViewVerticalLayout() =
 
 gfx::Size PinnedTabContainerViewVerticalLayout::GetMinimumSize(
     const views::View* host) const {
-  if (!PinnedTabContainerView().collection_node_ ||
-      PinnedTabContainerView().collection_node_->GetDirectChildren().empty()) {
+  if (!PinnedTabContainerView().collection_node_) {
+    return gfx::Size();
+  }
+
+  // The pins of other spaces are hidden.
+  const int num_children = std::ranges::count_if(
+      PinnedTabContainerView().collection_node_->GetDirectChildren(),
+      [this](const views::View* child) { return CanBeVisible(child); });
+  if (num_children == 0) {
     return gfx::Size();
   }
 
   // The minimum size should be enough to show a row and a half, if needed.
   auto collapse_state = PinnedTabContainerView().GetTabStripCollapseState();
-  const int num_children =
-      PinnedTabContainerView().collection_node_->GetDirectChildren().size();
   const float min_rows = std::min(
       (collapse_state != tabs::VerticalTabStripCollapseState::kExpanded ? 1.5f
                                                                         : 1.0f),
@@ -54,10 +60,18 @@ views::ProposedLayout
 PinnedTabContainerViewVerticalLayout::CalculateProposedLayout(
     const views::SizeBounds& size_bounds) const {
   views::ProposedLayout layouts;
-  const auto children =
-      PinnedTabContainerView().collection_node_
-          ? PinnedTabContainerView().collection_node_->GetDirectChildren()
-          : TabCollectionNode::ChildViews();
+  std::vector<views::View*> children;
+  if (PinnedTabContainerView().collection_node_) {
+    for (views::View* child :
+         PinnedTabContainerView().collection_node_->GetDirectChildren()) {
+      // The pins of other spaces are hidden.
+      if (CanBeVisible(child)) {
+        children.push_back(child);
+      } else {
+        layouts.child_layouts.emplace_back(child, false, gfx::Rect());
+      }
+    }
+  }
 
   // Pins are laid out within the container's outline, if any.
   const gfx::Insets insets = PinnedTabContainerView().GetInsets();

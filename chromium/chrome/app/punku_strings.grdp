@@ -40,11 +40,26 @@
   <message name="IDS_PUNKU_SPACES_MOVE_TABS" desc="Submenu of the menu of a tab, with the spaces that the tab can move to.">
     Move to space
   </message>
+  <message name="IDS_PUNKU_SPACES_PIN_IN_ONE" desc="Item of the menu of a tab that pins it, so that only the space that is shown has it. The other item to pin does it in every space.">
+    Pin only in this space
+  </message>
+  <message name="IDS_PUNKU_SPACES_PIN_IN_ALL" desc="Item of the menu of a tab that is only pinned in one space, to have it pinned in every space.">
+    Pin in all spaces
+  </message>
   <message name="IDS_PUNKU_SPACES_NAME_LABEL" desc="Label of the field with the name of a space.">
     Name
   </message>
   <message name="IDS_PUNKU_SPACES_ICON_LABEL" desc="Accessible name of the list of icons for a space.">
     Icon
+  </message>
+  <message name="IDS_PUNKU_SPACES_CONTAINER_LABEL" desc="Label of the choice of a container, where the new tabs of a space open. Containers keep the cookies and site data of tabs separate.">
+    Container
+  </message>
+  <message name="IDS_PUNKU_SPACES_CONTAINER_DEFAULT" desc="Option for the container of a space: the one that the settings have for new tabs.">
+    Same as in Settings
+  </message>
+  <message name="IDS_PUNKU_SPACES_CONTAINER_NONE" desc="Option for the container of a space: none.">
+    No container
   </message>
   <message name="IDS_PUNKU_SPACES_CREATE" desc="Button that adds the space.">
     Create

@@ -66,9 +66,10 @@ punku  ── release de Helium + nuestros commits encima. Es la rama de trabajo
 2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
 3. **Un parche por función**, en `patches/punku/`, siempre al final de `series`.
 4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima. Sus
-   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en tres sitios: las
-   direcciones de `helium_services_helpers.*`, el nombre en `extstore_fixups/chrome-webstore.js` y
-   los nombres de nuestros atajos en `browser_shortcuts/`.
+   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en cuatro sitios:
+   las direcciones de `helium_services_helpers.*`, el nombre en `extstore_fixups/chrome-webstore.js`,
+   los nombres de nuestros atajos en `browser_shortcuts/` y, para no dejar huecos por los pins de
+   otro espacio, `helium_pinned_tab_container_view_vertical_layout.cc`.
 5. **Evitar los archivos calientes.** Helium ya toca `browser_view.cc` en 13 parches,
    `browser_view_tabbed_layout_impl.cc` en 11 y `tab_strip_model.cc` en 10. Ahí chocaremos siempre.
 6. **Todo detrás de una preferencia o flag**, para poder apagar algo que se rompa y publicar igual.
@@ -81,7 +82,7 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 |---|---|---|---|
 | **Espacios (workspaces)** | No existe. [#1351](https://github.com/imputnet/helium/issues/1351), 94 👍, sin respuesta | Construirlo. Es la función central | Alto |
 | **Essentials** (pestañas fijas en todos los espacios) | Pins sincronizados entre ventanas | Añadir alcance: global o por espacio | Medio |
-| **Contenedores** | Sí, traídos de Brave y activos por defecto | Uno por defecto en cada espacio, y reglas por sitio | Medio |
+| **Contenedores** | Sí, traídos de Brave; se activan en Ajustes | Uno por defecto en cada espacio, y reglas por sitio | Medio |
 | **Sesiones** | Restauración perezosa | Copias automáticas, sesiones con nombre, recuperar una anterior | Medio |
 | **Temas por espacio** | Colores y medidas ya centralizados, pero fijos en código | Motor de temas editable en vivo | Medio |
 | **Compact mode** | Sí: "zen mode", barra lateral flotante | Nada, o pulir | — |
@@ -101,9 +102,9 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 Cada pestaña lleva el identificador de su espacio, y la barra muestra solo las del activo. Es el
 modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entre ventanas.
 
-- `SpacesService` (uno por perfil) guarda la lista en las preferencias: nombre, icono y orden. Después
-  irán también el tema y el contenedor por defecto. `WindowSpaces` (uno por ventana) sabe en qué
-  espacio está cada pestaña y cuál se ve. Las ventanas de incógnito no tienen espacios.
+- `SpacesService` (uno por perfil) guarda la lista en las preferencias: nombre, icono, orden y
+  contenedor. Después irá también el tema. `WindowSpaces` (uno por ventana) sabe en qué espacio está
+  cada pestaña y cuál se ve. Las ventanas de incógnito no tienen espacios.
 - El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
   mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio, y
   una pestaña cerrada vuelve a su espacio al recuperarla.
@@ -120,21 +121,27 @@ modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entr
 - **Lo que no se parte:** un grupo o una vista dividida están siempre en un solo espacio. Mover una
   pestaña suelta de un grupo la saca de él; mover todas mueve el grupo.
 - **Cerrar la última página** de un espacio deja en él una pestaña nueva, en vez de saltar a otro.
-- Las pestañas fijadas se ven en todos los espacios, como los Essentials de Zen. Fijar por espacio
-  viene después.
+- **Pestañas fijadas:** «Fijar» las deja en todos los espacios, como los Essentials de Zen, y «Fijar
+  solo en este espacio», en uno. Mover una a otro espacio la deja fijada solo en él. Helium copia los
+  pins a todas las ventanas, así que el espacio de cada uno va aparte, en `punku.spaces.pins`, y
+  vale para todas.
+- **Arrastrar a un espacio:** se suelta la pestaña sobre el botón del espacio, o sobre «+» para crear
+  uno. En las barras horizontales, soltarla sobre el botón abre la lista de espacios. Usa el mismo
+  mecanismo con el que Chromium suelta una pestaña en la vista dividida (`TabDragTarget`).
 - **Para apagarlo todo:** `--disable-features=PunkuSpaces`.
-- **Lo que cuesta rebasarlo:** `patches/punku/spaces.patch` toca 31 archivos de Chromium, 10 de ellos
-  listas de compilación o de textos. En la mitad añade solo 1 o 2 líneas. El que más,
-  `tab_strip_model.cc`, con 23.
+- **Lo que cuesta rebasarlo:** `patches/punku/spaces.patch` toca 33 archivos de Chromium, 10 de ellos
+  listas de compilación o de textos. En casi la mitad añade solo 1 o 2 líneas. El que más,
+  `tab_strip_model.cc`, con 32.
 - Chromium tiene un modo parecido, el de enfocar un grupo (`EnterFocusMode`, apagado por defecto).
   No lo usamos: un espacio sería un grupo, los grupos no se anidan, y perderíamos los grupos dentro
   de cada espacio.
 
 ### Contenedores
 
-Ya funcionan. Falta integrarlos: `ContainersService::GetNewTabTarget()` decide dónde se abre una
-pestaña nueva, así que ahí entra "el contenedor del espacio activo". Después, reglas del tipo
-"github.com siempre en Trabajo".
+Los de Brave, tal como los trae Helium. Se activan en Ajustes, y ahí se elige dónde se abren las
+pestañas nuevas (`ContainersService::GetNewTabTarget()`). Cada espacio puede seguir ese ajuste, no
+usar contenedor o tener el suyo; se elige al crearlo o editarlo. Si su contenedor se borra, vuelve a
+seguir el ajuste. Después, reglas del tipo "github.com siempre en Trabajo".
 
 ### Sesiones
 
@@ -205,9 +212,9 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar (8)
 - [x] Servicio, persistencia y selector, en las cuatro disposiciones de pestañas
 - [x] Atajos, configurables en Ajustes, y mover pestañas entre espacios
-- [ ] Arrastrar pestañas al botón de un espacio
-- [ ] Pins por espacio, además de los que se ven en todos
-- [ ] Contenedor por defecto en cada espacio
+- [x] Arrastrar pestañas al botón de un espacio
+- [x] Pins por espacio, además de los que se ven en todos
+- [x] Contenedor por defecto en cada espacio
 
 **Hecho:** se usa a diario una semana sin perder pestañas, y sobrevive a un Chromium mayor.
 

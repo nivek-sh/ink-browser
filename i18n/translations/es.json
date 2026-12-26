@@ -65,6 +65,16 @@
     "message": "Mover al espacio"
   },
   {
+    "name": "IDS_PUNKU_SPACES_PIN_IN_ONE",
+    "source": "Pin only in this space",
+    "message": "Fijar solo en este espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_PIN_IN_ALL",
+    "source": "Pin in all spaces",
+    "message": "Fijar en todos los espacios"
+  },
+  {
     "name": "IDS_PUNKU_SPACES_NAME_LABEL",
     "source": "Name",
     "message": "Nombre"
@@ -73,6 +83,21 @@
     "name": "IDS_PUNKU_SPACES_ICON_LABEL",
     "source": "Icon",
     "message": "Icono"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_LABEL",
+    "source": "Container",
+    "message": "Contenedor"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_DEFAULT",
+    "source": "Same as in Settings",
+    "message": "El de Ajustes"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_NONE",
+    "source": "No container",
+    "message": "Sin contenedor"
   },
   {
     "name": "IDS_PUNKU_SPACES_CREATE",

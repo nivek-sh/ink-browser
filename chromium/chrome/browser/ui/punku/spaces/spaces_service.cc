@@ -7,9 +7,11 @@
 #include <algorithm>
 #include <utility>
 
+#include "base/containers/map_util.h"
 #include "base/feature_list.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/types/optional_util.h"
 #include "base/uuid.h"
 #include "base/values.h"
 #include "chrome/browser/profiles/profile.h"
@@ -17,6 +19,8 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
+#include "chrome/browser/ui/tabs/helium_pins_list.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/pref_registry/pref_registry_syncable.h"
 #include "components/prefs/pref_service.h"
@@ -34,6 +38,9 @@ constexpr char kSpacesPref[] = "punku.spaces.list";
 constexpr char kIdKey[] = "id";
 constexpr char kNameKey[] = "name";
 constexpr char kIconKey[] = "icon";
+constexpr char kContainerKey[] = "container";
+
+constexpr char kPinsPref[] = "punku.spaces.pins";
 
 constexpr char kFirstSpaceId[] = "default";
 
@@ -62,20 +69,16 @@ std::u16string SpacesService::GetDisplayName(size_t index) const {
              : name;
 }
 
-std::string SpacesService::Add(const std::u16string& name,
-                               const std::string& icon) {
-  const std::string id = base::Uuid::GenerateRandomV4().AsLowercaseString();
-  spaces_.push_back({id, name, icon});
+std::string SpacesService::Add(Space space) {
+  space.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
+  spaces_.push_back(space);
   OnChanged();
-  return id;
+  return space.id;
 }
 
-void SpacesService::Edit(std::string_view id,
-                         const std::u16string& name,
-                         const std::string& icon) {
-  if (const std::optional<size_t> index = GetIndex(id)) {
-    spaces_[*index].name = name;
-    spaces_[*index].icon = icon;
+void SpacesService::Edit(const Space& space) {
+  if (const std::optional<size_t> index = GetIndex(space.id)) {
+    spaces_[*index] = space;
     OnChanged();
   }
 }
@@ -98,10 +101,35 @@ void SpacesService::Remove(std::string_view id) {
   const std::string removed = spaces_[*index].id;
   spaces_.erase(spaces_.begin() + *index);
   const std::string heir = spaces_[*index > 0 ? *index - 1 : 0].id;
+  for (auto& [pin, space] : pin_spaces_) {
+    if (space == removed) {
+      space = heir;
+    }
+  }
+  SavePinSpaces();
   for (const auto& [browser, window] : windows_) {
     window->ReplaceSpace(removed, heir);
   }
   OnChanged();
+}
+
+std::optional<std::string> SpacesService::GetPinSpace(
+    const std::string& pin) const {
+  return base::OptionalFromPtr(base::FindOrNull(pin_spaces_, pin));
+}
+
+void SpacesService::SetPinSpaces(
+    const std::map<std::string, std::string>& spaces) {
+  const std::map<std::string, std::string> old_spaces = pin_spaces_;
+  for (const auto& [pin, space] : spaces) {
+    pin_spaces_[pin] = space;
+  }
+  if (pin_spaces_ != old_spaces) {
+    SavePinSpaces();
+    for (const auto& [browser, window] : windows_) {
+      window->SyncPins();
+    }
+  }
 }
 
 WindowSpaces* SpacesService::GetOrCreate(BrowserWindowInterface* browser) {
@@ -154,27 +182,51 @@ void SpacesService::Load() {
     }
     const std::string* const name = dict->FindString(kNameKey);
     const std::string* const icon = dict->FindString(kIconKey);
-    spaces_.push_back({*id, name ? base::UTF8ToUTF16(*name) : std::u16string(),
-                       icon ? *icon : std::string()});
+    spaces_.push_back(
+        {.id = *id,
+         .name = name ? base::UTF8ToUTF16(*name) : std::u16string(),
+         .icon = icon ? *icon : std::string(),
+         .container = base::OptionalFromPtr(dict->FindString(kContainerKey))});
   }
   if (spaces_.empty()) {
-    spaces_.push_back({kFirstSpaceId, std::u16string(), kFirstSpaceIcon});
+    spaces_.push_back({.id = kFirstSpaceId, .icon = kFirstSpaceIcon});
+  }
+
+  // Forgets the pins that no longer exist.
+  helium_pins::PinList pins = helium_pins::PinList::FromPref(
+      profile_->GetPrefs()->GetList(prefs::kPinnedTabs));
+  for (const auto [pin, space] : profile_->GetPrefs()->GetDict(kPinsPref)) {
+    if (space.is_string() && pins.Find(pin) != pins.end()) {
+      pin_spaces_[pin] = space.GetString();
+    }
   }
 }
 
 void SpacesService::OnChanged() {
   base::ListValue list;
   for (const Space& space : spaces_) {
-    list.Append(base::DictValue()
-                    .Set(kIdKey, space.id)
-                    .Set(kNameKey, space.name)
-                    .Set(kIconKey, space.icon));
+    base::DictValue dict = base::DictValue()
+                               .Set(kIdKey, space.id)
+                               .Set(kNameKey, space.name)
+                               .Set(kIconKey, space.icon);
+    if (space.container) {
+      dict.Set(kContainerKey, *space.container);
+    }
+    list.Append(std::move(dict));
   }
   profile_->GetPrefs()->SetList(kSpacesPref, std::move(list));
 
   for (const auto& [browser, window] : windows_) {
     window->NotifyChanged();
   }
+}
+
+void SpacesService::SavePinSpaces() {
+  base::DictValue dict;
+  for (const auto& [pin, space] : pin_spaces_) {
+    dict.Set(pin, space);
+  }
+  profile_->GetPrefs()->SetDict(kPinsPref, std::move(dict));
 }
 
 // static
@@ -208,6 +260,7 @@ SpacesServiceFactory::BuildServiceInstanceForBrowserContext(
 void SpacesServiceFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterListPref(kSpacesPref);
+  registry->RegisterDictionaryPref(kPinsPref);
 }
 
 bool SpacesServiceFactory::ServiceIsCreatedWithBrowserContext() const {

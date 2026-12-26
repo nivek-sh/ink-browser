@@ -35,6 +35,9 @@ struct Space {
   std::u16string name;
   // One of the ids in space_icons.h.
   std::string icon;
+  // The id of the container that its new tabs open in, or an empty string for
+  // none. Without a value, it's the one for all new tabs, from the settings.
+  std::optional<std::string> container;
 };
 
 // The spaces of a profile, which all of its normal windows share, although each
@@ -54,15 +57,20 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   // Returns the name to show for the space at `index`.
   std::u16string GetDisplayName(size_t index) const;
 
-  // Adds a space at the end, and returns its id.
-  std::string Add(const std::u16string& name, const std::string& icon);
-  void Edit(std::string_view id,
-            const std::u16string& name,
-            const std::string& icon);
+  // Adds a space at the end, and returns the id that it gives it.
+  std::string Add(Space space);
+  // Replaces the space with the same id.
+  void Edit(const Space& space);
   void Move(std::string_view id, int offset);
 
   // Its tabs go to the space next to it. Does nothing with the last space.
   void Remove(std::string_view id);
+
+  // Which space the pins of Helium's list are in, by their ids. It's an empty
+  // string for the ones that were put in every space, and there's no value for
+  // the ones that nobody has decided about, which are in every space too.
+  std::optional<std::string> GetPinSpace(const std::string& pin) const;
+  void SetPinSpaces(const std::map<std::string, std::string>& spaces);
 
   // Returns null for windows without spaces, like popups and apps.
   WindowSpaces* GetOrCreate(BrowserWindowInterface* browser);
@@ -81,9 +89,11 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   void Load();
   // Saves the spaces, and tells the windows.
   void OnChanged();
+  void SavePinSpaces();
 
   const raw_ref<Profile> profile_;
   std::vector<Space> spaces_;
+  std::map<std::string, std::string> pin_spaces_;
   std::map<BrowserWindowInterface*, std::unique_ptr<WindowSpaces>> windows_;
   base::ScopedObservation<ProfileBrowserCollection, BrowserCollectionObserver>
       observation_{this};

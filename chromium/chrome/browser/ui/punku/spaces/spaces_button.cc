@@ -10,6 +10,7 @@
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/spaces/move_to_space_menu.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_menu.h"
@@ -17,24 +18,37 @@
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
+#include "chrome/browser/ui/views/tabs/dragging/tab_drag_context.h"
 #include "chrome/grit/generated_resources.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/menu_source_utils.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/compositor/layer.h"
+#include "ui/menus/simple_menu_model.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/animation/ink_drop.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
 #include "ui/views/view_class_properties.h"
 
 namespace punku {
 
+namespace {
+
+// How far from the tab strip, above and below, the tabs that are being dragged
+// leave it. It's the same as in the rest of it.
+constexpr int kDetachDistance = 15;
+
+}  // namespace
+
 SpacesButton::SpacesButton(BrowserWindowInterface* browser,
                            WindowSpaces* spaces)
-    : TabStripControlButton(
-          browser,
-          base::BindRepeating(&SpacesButton::ShowMenu, base::Unretained(this)),
-          *GetSpaceIcon(kFirstSpaceIcon).icon),
+    : TabStripControlButton(browser,
+                            base::BindRepeating(&SpacesButton::ShowSpaces,
+                                                base::Unretained(this)),
+                            *GetSpaceIcon(kFirstSpaceIcon).icon),
+      SpacesDropTarget(browser, spaces),
       browser_(*browser),
       spaces_(spaces->GetWeakPtr()) {
   SetProperty(views::kElementIdentifierKey, kSpacesElementId);
@@ -62,19 +76,58 @@ views::View* SpacesButton::AddTo(views::View* parent,
                 : nullptr;
 }
 
-void SpacesButton::ShowMenu(const ui::Event& event) {
-  if (!spaces_) {
-    return;
+gfx::Rect SpacesButton::GetDropArea() const {
+  // It goes up to the tabs, which have a margin.
+  gfx::Rect area = GetBoundsInScreen();
+  const gfx::Rect tabs = GetDragContext()->GetBoundsInScreen();
+  if (area.x() < tabs.x()) {
+    area.set_width(tabs.x() - area.x());
+  } else {
+    area.SetHorizontalBounds(tabs.right(), area.right());
   }
+  area.SetVerticalBounds(tabs.y() - kDetachDistance,
+                         tabs.bottom() + kDetachDistance);
+  return area;
+}
+
+bool SpacesButton::HighlightAt(
+    const std::optional<gfx::Point>& point_in_screen) {
+  const bool highlighted =
+      point_in_screen && GetBoundsInScreen().Contains(*point_in_screen);
+  views::InkDrop::Get(this)->GetInkDrop()->SetHovered(highlighted);
+  return highlighted;
+}
+
+base::OnceClosure SpacesButton::TakeTabs(std::vector<tabs::TabHandle> tabs) {
+  return base::BindOnce(&SpacesButton::ShowSpacesToMove,
+                        weak_factory_.GetWeakPtr(), std::move(tabs));
+}
+
+void SpacesButton::ShowSpaces(const ui::Event& event) {
+  if (spaces_) {
+    ShowMenu(std::make_unique<SpacesMenu>(&browser_.get(), spaces_.get(),
+                                          spaces_->active_space(),
+                                          SpacesMenu::Order::kMenu),
+             ui::GetMenuSourceTypeForEvent(event));
+  }
+}
+
+void SpacesButton::ShowSpacesToMove(const std::vector<tabs::TabHandle>& tabs) {
+  if (spaces_) {
+    ShowMenu(
+        std::make_unique<MoveToSpaceMenu>(&browser_.get(), spaces_.get(), tabs),
+        ui::mojom::MenuSourceType::kMouse);
+  }
+}
+
+void SpacesButton::ShowMenu(std::unique_ptr<ui::SimpleMenuModel> menu,
+                            ui::mojom::MenuSourceType source_type) {
   menu_runner_.reset();
-  menu_ = std::make_unique<SpacesMenu>(&browser_.get(), spaces_.get(),
-                                       spaces_->active_space(),
-                                       SpacesMenu::Order::kMenu);
+  menu_ = std::move(menu);
   menu_runner_ = std::make_unique<views::MenuRunner>(
       menu_.get(), views::MenuRunner::HAS_MNEMONICS);
   menu_runner_->RunMenuAt(GetWidget(), nullptr, GetAnchorBoundsInScreen(),
-                          views::MenuAnchorPosition::kTopLeft,
-                          ui::GetMenuSourceTypeForEvent(event));
+                          views::MenuAnchorPosition::kTopLeft, source_type);
 }
 
 void SpacesButton::OnSpacesChanged() {
@@ -91,10 +144,10 @@ void SpacesButton::OnSpacesChanged() {
 
   // The tab strip may not have followed the model yet, and it can't lay out the
   // tabs until then.
-  weak_factory_.InvalidateWeakPtrs();
+  update_weak_factory_.InvalidateWeakPtrs();
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(&SpacesButton::UpdateTabStrip,
-                                weak_factory_.GetWeakPtr()));
+                                update_weak_factory_.GetWeakPtr()));
 }
 
 void SpacesButton::UpdateTabStrip() {

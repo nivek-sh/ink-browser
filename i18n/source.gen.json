@@ -2089,6 +2089,18 @@
     "message": "Move to space"
   },
   {
+    "name": "IDS_PUNKU_SPACES_PIN_IN_ONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu of a tab that pins it, so that only the space that is shown has it. The other item to pin does it in every space.",
+    "message": "Pin only in this space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_PIN_IN_ALL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu of a tab that is only pinned in one space, to have it pinned in every space.",
+    "message": "Pin in all spaces"
+  },
+  {
     "name": "IDS_PUNKU_SPACES_NAME_LABEL",
     "source": "chrome/app/punku_strings.grdp",
     "context": "Label of the field with the name of a space.",
@@ -2099,6 +2111,24 @@
     "source": "chrome/app/punku_strings.grdp",
     "context": "Accessible name of the list of icons for a space.",
     "message": "Icon"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_LABEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the choice of a container, where the new tabs of a space open. Containers keep the cookies and site data of tabs separate.",
+    "message": "Container"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_DEFAULT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the container of a space: the one that the settings have for new tabs.",
+    "message": "Same as in Settings"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CONTAINER_NONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the container of a space: none.",
+    "message": "No container"
   },
   {
     "name": "IDS_PUNKU_SPACES_CREATE",

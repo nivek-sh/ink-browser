@@ -19,6 +19,7 @@ class BrowserWindowInterface;
 class TabStripModel;
 
 namespace content {
+class StoragePartitionConfig;
 class WebContents;
 }  // namespace content
 
@@ -34,8 +35,11 @@ class TabSpaces {
  public:
   DECLARE_USER_DATA(TabSpaces);
 
-  // The key of the space of a tab in the extra data of the session.
-  static constexpr char kSessionKey[] = "punku.space";
+  // The keys of the extra data of the session, by tab: its space, and whether
+  // it's only pinned there, which isn't empty if it is.
+  static constexpr char kSpaceKey[] = "punku.space";
+  static constexpr char kPinnedInSpaceKey[] = "punku.pinned_in_space";
+  using SessionData = std::map<std::string, std::string>;
 
   virtual ~TabSpaces() = default;
 
@@ -54,24 +58,35 @@ class TabSpaces {
   static std::unique_ptr<ui::SimpleMenuModel> CreateMoveMenu(
       const std::vector<tabs::TabHandle>& tabs);
 
+  // Returns the text of the menu item that pins `tabs` only in their space, or
+  // in every space if they already are. There's no value if it isn't shown.
+  static std::optional<int> GetPinInSpaceLabel(
+      const std::vector<tabs::TabHandle>& tabs);
+
+  // Runs that item. Returns whether there are tabs that still have to be
+  // pinned, which are only pinned in their space once they are.
+  static bool TogglePinnedInSpace(const std::vector<tabs::TabHandle>& tabs);
+
+  // Returns where a new tab of the space that `browser` shows has to open, if
+  // the space decides it.
+  static std::optional<content::StoragePartitionConfig> GetNewTabPartition(
+      BrowserWindowInterface* browser);
+
   // Returns what the session has to remember about the tab with `contents`.
-  static std::map<std::string, std::string> GetSessionData(
-      content::WebContents* contents);
+  static SessionData GetSessionData(content::WebContents* contents);
 
   // Holds what the session remembered until the restored tab is in a window,
   // and gives it back, which can only be done once. It's empty for other tabs.
-  static void StashSessionData(
-      content::WebContents* contents,
-      const std::map<std::string, std::string>& extra_data);
-  static std::string TakeRestoredSpace(content::WebContents* contents);
+  static void StashSessionData(content::WebContents* contents,
+                               const SessionData& extra_data);
+  static SessionData TakeSessionData(content::WebContents* contents);
 
   // Takes `group`, which `browser` has just reopened, to the space that the
   // session remembered for one of its tabs. Saved groups reopen from a copy
   // that doesn't know about spaces.
-  static void RestoreGroup(
-      BrowserWindowInterface* browser,
-      const std::optional<tab_groups::TabGroupId>& group,
-      const std::map<std::string, std::string>& extra_data);
+  static void RestoreGroup(BrowserWindowInterface* browser,
+                           const std::optional<tab_groups::TabGroupId>& group,
+                           const SessionData& extra_data);
 
  protected:
   virtual void MoveTabsTo(const std::string& space,
@@ -80,11 +95,16 @@ class TabSpaces {
   virtual void Run(int command_id) = 0;
   virtual std::unique_ptr<ui::SimpleMenuModel> CreateMenuToMove(
       const std::vector<tabs::TabHandle>& tabs) = 0;
-  // Returns the space of `tab`, or an empty string if it isn't known yet.
-  virtual std::string GetKnownSpace(const tabs::TabInterface* tab) const = 0;
+  virtual std::optional<int> GetPinLabel(
+      const std::vector<tabs::TabHandle>& tabs) const = 0;
+  virtual bool TogglePins(const std::vector<tabs::TabHandle>& tabs) = 0;
+  virtual std::optional<content::StoragePartitionConfig> GetPartition()
+      const = 0;
+  virtual SessionData GetData(const tabs::TabInterface* tab) const = 0;
 
  private:
   static const TabSpaces* From(const tabs::TabInterface* tab);
+  static TabSpaces* From(const std::vector<tabs::TabHandle>& tabs);
 };
 
 }  // namespace punku
