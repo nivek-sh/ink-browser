@@ -52,3 +52,34 @@
  
    def NameOrOffset(self):
      key = 'name' if 'name' in self.attrs else 'offset'
+--- a/components/webui/flags/BUILD.gn
++++ b/components/webui/flags/BUILD.gn
+@@ -18,6 +18,7 @@ static_library("flags") {
+     "flags_ui_pref_names.h",
+     "pref_service_flags_storage.cc",
+     "pref_service_flags_storage.h",
++    "punku_name.h",
+   ]
+ 
+   deps = [
+--- a/components/webui/flags/flags_state.cc
++++ b/components/webui/flags/flags_state.cc
+@@ -34,6 +34,7 @@
+ #include "components/webui/flags/feature_entry.h"
+ #include "components/webui/flags/flags_storage.h"
+ #include "components/webui/flags/flags_ui_switches.h"
++#include "components/webui/flags/punku_name.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "url/gurl.h"
+ #include "url/origin.h"
+@@ -708,8 +709,8 @@ void FlagsState::GetFlagFeatureEntries(
+ 
+     base::DictValue data;
+     data.Set("internal_name", entry.internal_name);
+-    data.Set("name", entry.visible_name);
+-    data.Set("description", entry.visible_description);
++    data.Set("name", WithPunkuName(entry.visible_name));
++    data.Set("description", WithPunkuName(entry.visible_description));
+ 
+     base::ListValue supported_platforms;
+     AddOsStrings(entry.supported_platforms, &supported_platforms);

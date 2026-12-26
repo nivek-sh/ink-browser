@@ -204,7 +204,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Cambio de nombre de Ink a Punku («puerta» en quechua), porque browser.ink ya es un navegador
       llamado Ink
 - [x] Logo definitivo: una P que es a la vez una puerta que se abre
-- [ ] Las descripciones de `punku://flags` aún dicen «Helium»
+- [x] Los textos de `punku://flags`, que están en el código y no en los archivos de traducción
 
 **Hecho:** Punku y Helium se usan a la vez sin compartir nada, y Punku no contacta con Helium.
 
