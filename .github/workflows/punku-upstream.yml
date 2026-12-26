@@ -1,0 +1,107 @@
+# Tries Punku on every new release of Helium for Windows, and opens an issue about it.
+# See punku/check_release.py.
+name: New Helium release
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release of helium-windows to try, by default the newest if Punku is not on it'
+        type: string
+
+permissions: {}
+
+concurrency: ${{ github.workflow }}
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      release: ${{ steps.look.outputs.release }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Look for a release that has not been tried
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          if [ -z "$RELEASE" ]; then
+            RELEASE=$(gh api repos/imputnet/helium-windows/releases \
+              --jq '.[] | select((.prerelease or .draft) | not) | .tag_name' | sort -V | tail -1)
+            if [ "$RELEASE" = "$(jq -r .helium_windows punku/upstream.json)" ]; then
+              echo "Punku is on $RELEASE, the newest one"
+              exit
+            fi
+            # Without issues in the repository, it's tried every day until Punku is on it.
+            if gh issue list --state all --limit 200 --json title --jq '.[].title' \
+                | grep -qF "Helium $RELEASE:"; then
+              echo "There is an issue about $RELEASE"
+              exit
+            fi
+          fi
+          if ! [[ "$RELEASE" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::not a release: $RELEASE"
+            exit 1
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+
+  # This runs the code of the new release, so it can't write to the repository.
+  try:
+    needs: look
+    if: needs.look.outputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RELEASE: ${{ needs.look.outputs.release }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Prepare what 'punku sync' needs
+        run: |
+          git config user.name punku
+          git config user.email punku@localhost
+          git remote add upstream https://github.com/imputnet/helium.git
+          git clone --quiet --filter=blob:none https://github.com/imputnet/helium-windows.git build/win
+      - name: Try the release
+        run: python punku/check_release.py "$RELEASE" report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.json
+
+  report:
+    needs: [look, try]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+      - name: Open an issue
+        run: |
+          title=$(jq -r .title report.json)
+          jq -r .body report.json > body.md
+          { echo "## $title"; cat body.md; } >> "$GITHUB_STEP_SUMMARY"
+          # If it can't, the run fails so that GitHub sends an email about it.
+          gh issue create --title "$title" --body-file body.md || {
+            echo "::error::$title"
+            exit 1
+          }

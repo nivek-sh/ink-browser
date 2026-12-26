@@ -11,7 +11,6 @@ punku/upstream.json. It expects Helium in its own submodule, so the paths it use
 are pointed at this repository before its modules are imported.
 """
 
-import _winapi
 import json
 import os
 import re
@@ -19,7 +18,6 @@ import shutil
 import subprocess
 import sys
 import urllib.request
-import winreg
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +76,10 @@ def find_visual_studio():
 def load_dev():
     """Imports dev.py of helium-windows, set up to build this repository"""
     # pylint: disable=import-outside-toplevel,import-error
+    # Only here, so that 'sync' also works on Linux, see check_release.py.
+    import _winapi
+    import winreg
+
     sys.path[:0] = [str(WIN), str(ROOT / 'utils')]
     import scripts
 
@@ -211,7 +213,7 @@ def status():
     ours = git('rev-list', '--count', f'{pins["helium_commit"]}..HEAD')
     print(f'base:     helium-windows {pins["helium_windows"]} (core {pins["helium_commit"][:8]})')
     print(f'chromium: {(ROOT / "chromium_version.txt").read_text().strip()}')
-    print(f'punku:      {ours} commits on top')
+    print(f'punku:    {ours} commits on top')
     print(f'newest:   helium-windows {latest_release()}')
 
 
@@ -237,8 +239,9 @@ def sync(*args):
         print(f'already on {release}')
         return
 
-    # When it already is, a rebase with conflicts was finished by hand.
-    if git('merge-base', '--is-ancestor', commit, 'HEAD', check=False) != 0:
+    # When it is already on a newer one, a rebase with conflicts was finished by hand.
+    if (git('merge-base', '--is-ancestor', commit, 'HEAD', check=False) != 0 or
+            git('merge-base', '--is-ancestor', commit, pins['helium_commit'], check=False) == 0):
         backup = f'punku-before-{release}'
         git('tag', '--force', backup, 'HEAD')
         print(f'rebasing onto {release} ({commit[:8]}); the previous state is tagged {backup}')

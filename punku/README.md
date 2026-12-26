@@ -85,6 +85,15 @@ añade la versión que Google exige y quita las cookies, para que no sepa de qu�
 
 ## Actualizar a la última versión de Helium
 
+Cada día, `.github/workflows/punku-upstream.yml` mira si hay una versión nueva. Si la hay, prueba el
+rebase y todos los parches con `punku/check_release.py`, y abre un issue: o está lista para
+actualizar, o dice en qué commit choca o qué parches no aplican. No compila ni cambia nada. Si el
+repositorio tiene los issues apagados, lo que falla es la propia acción, y GitHub avisa por correo.
+
+De las acciones de Helium solo está activa «Check patch series correctness». Las demás publicarían
+versiones suyas aquí o descargarían Chromium entero con cada push, y están desactivadas en la
+pestaña Actions.
+
 ```powershell
 .\punku\punku.ps1 pop
 .\punku\punku.ps1 unmerge

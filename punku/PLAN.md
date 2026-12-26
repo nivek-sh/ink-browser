@@ -187,7 +187,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Entorno de Windows y comandos (`punku/punku.ps1`)
 - [x] `sync` probado de 0.23.3 a 0.23.4, con y sin conflictos
 - [x] Primera compilación completa de Helium sin cambios: abre y navega
-- [ ] Acción diaria en GitHub: prueba el rebase y valida los parches; si falla, abre un issue
+- [x] Acción diaria en GitHub: con cada versión nueva de Helium prueba el rebase y los parches, y
+      abre un issue con el resultado
 
 **Hecho:** compila, abre, y una release nueva de Helium nos avisa sola.
 
