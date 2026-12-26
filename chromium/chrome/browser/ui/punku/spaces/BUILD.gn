@@ -1,0 +1,98 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+source_set("space_commands") {
+  sources = [
+    "space_accelerators.h",
+    "space_commands.h",
+  ]
+  public_deps = [
+    "//ui/events:event_constants",
+    "//ui/events:events_base",
+  ]
+}
+
+# What Chromium's code uses, apart from the views. It depends on little, so that
+# the tab strip model can depend on it.
+source_set("tab_spaces") {
+  sources = [
+    "tab_spaces.cc",
+    "tab_spaces.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/tab_groups",
+    "//components/tabs:public",
+    "//ui/base/unowned_user_data",
+    "//ui/menus",
+  ]
+  deps = [
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//content/public/browser",
+  ]
+}
+
+source_set("spaces") {
+  sources = [
+    "move_to_space_menu.cc",
+    "move_to_space_menu.h",
+    "space_editor.cc",
+    "space_editor.h",
+    "space_icons.cc",
+    "space_icons.h",
+    "spaces_bar.cc",
+    "spaces_bar.h",
+    "spaces_button.cc",
+    "spaces_button.h",
+    "spaces_menu.cc",
+    "spaces_menu.h",
+    "spaces_service.cc",
+    "spaces_service.h",
+    "window_spaces.cc",
+    "window_spaces.h",
+  ]
+  public_deps = [
+    ":space_commands",
+    ":tab_spaces",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/tabs:tab_strip_button",
+    "//components/keyed_service/core",
+    "//ui/base",
+    "//ui/menus",
+    "//ui/views",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/app/vector_icons",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui:browser_manager_service",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views/frame",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:top_container_view",
+    "//chrome/browser/ui/views/interaction",
+    "//chrome/browser/ui/views/tabs/common",
+    "//chrome/browser/ui/views/tabs/shared",
+    "//chrome/common",
+    "//components/pref_registry",
+    "//components/prefs",
+    "//components/sessions",
+    "//components/tabs:public",
+    "//components/vector_icons",
+    "//content/public/browser",
+    "//ui/color",
+    "//ui/compositor",
+    "//ui/events",
+    "//ui/gfx",
+    "//url",
+  ]
+}

@@ -66,8 +66,9 @@ punku  ── release de Helium + nuestros commits encima. Es la rama de trabajo
 2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
 3. **Un parche por función**, en `patches/punku/`, siempre al final de `series`.
 4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima. Sus
-   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en dos sitios: las
-   direcciones de `helium_services_helpers.*` y el nombre en `extstore_fixups/chrome-webstore.js`.
+   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en tres sitios: las
+   direcciones de `helium_services_helpers.*`, el nombre en `extstore_fixups/chrome-webstore.js` y
+   los nombres de nuestros atajos en `browser_shortcuts/`.
 5. **Evitar los archivos calientes.** Helium ya toca `browser_view.cc` en 13 parches,
    `browser_view_tabbed_layout_impl.cc` en 11 y `tab_strip_model.cc` en 10. Ahí chocaremos siempre.
 6. **Todo detrás de una preferencia o flag**, para poder apagar algo que se rompa y publicar igual.
@@ -100,22 +101,31 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 Cada pestaña lleva el identificador de su espacio, y la barra muestra solo las del activo. Es el
 modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entre ventanas.
 
-- `PunkuWorkspaceService` (uno por perfil) guarda la lista: nombre, icono, tema, contenedor por
-  defecto y orden.
+- `SpacesService` (uno por perfil) guarda la lista en las preferencias: nombre, icono y orden. Después
+  irán también el tema y el contenedor por defecto. `WindowSpaces` (uno por ventana) sabe en qué
+  espacio está cada pestaña y cuál se ve. Las ventanas de incógnito no tienen espacios.
 - El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
-  mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio.
-- **Ocultar pestañas** parecía lo difícil: Ctrl+1…9, "cerrar las demás" o "siguiente pestaña"
-  trabajan por posición y deben ignorar las ocultas. El prototipo (2026-12-25) lo hizo con 32 líneas
-  en 8 archivos de Chromium, cuatro de ellos listas de compilación:
-  - El modelo ya se salta las pestañas de los grupos plegados. Basta con que `IsTabCollapsed` y sus
-    parientes digan lo mismo de las de otro espacio.
-  - La barra vertical ya deja sin hueco las vistas ocultas. Basta con `SetVisible(false)`.
+  mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio, y
+  una pestaña cerrada vuelve a su espacio al recuperarla.
+- **Selector:** al pie de la barra vertical, un botón por espacio; en las horizontales, un botón
+  delante de las pestañas que abre un menú. En la dinámica, la barra entera se oculta con una sola
+  pestaña, y con ella el botón; los atajos siguen funcionando.
+- **Ocultar pestañas:** Ctrl+1…9, «cerrar las demás» o «siguiente pestaña» trabajan por posición y
+  deben ignorar las ocultas.
+  - El modelo ya se salta las pestañas de los grupos plegados. `IsTabCollapsed` y sus parientes
+    dicen lo mismo de las de otro espacio.
+  - Las barras ya dejan sin hueco las vistas ocultas.
   - Al activarse una pestaña oculta, por lo que sea, la ventana pasa a su espacio. Así la pestaña
     activa siempre se ve.
-- **Lo que el prototipo dejó fuera:** guardar la sesión (3 archivos, los mismos que los pins de
-  Helium), la barra horizontal (2 más, `tab_strip_layout_helper.cc` y `tab_container.cc`), arrastrar,
-  grupos y pestañas divididas, y seleccionar con Mayús, que hoy marcaría también las ocultas que haya
-  en medio.
+- **Lo que no se parte:** un grupo o una vista dividida están siempre en un solo espacio. Mover una
+  pestaña suelta de un grupo la saca de él; mover todas mueve el grupo.
+- **Cerrar la última página** de un espacio deja en él una pestaña nueva, en vez de saltar a otro.
+- Las pestañas fijadas se ven en todos los espacios, como los Essentials de Zen. Fijar por espacio
+  viene después.
+- **Para apagarlo todo:** `--disable-features=PunkuSpaces`.
+- **Lo que cuesta rebasarlo:** `patches/punku/spaces.patch` toca 31 archivos de Chromium, 10 de ellos
+  listas de compilación o de textos. En la mitad añade solo 1 o 2 líneas. El que más,
+  `tab_strip_model.cc`, con 23.
 - Chromium tiene un modo parecido, el de enfocar un grupo (`EnterFocusMode`, apagado por defecto).
   No lo usamos: un espacio sería un grupo, los grupos no se anidan, y perderíamos los grupos dentro
   de cada espacio.
@@ -193,8 +203,10 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 
 ### Fase 2: espacios
 - [x] Prototipo desechable: ocultar pestañas y contar qué archivos hay que tocar (8)
-- [ ] Servicio, persistencia y selector en la barra lateral
-- [ ] Atajos, mover pestañas entre espacios, pins por espacio y Essentials
+- [x] Servicio, persistencia y selector, en las cuatro disposiciones de pestañas
+- [x] Atajos, configurables en Ajustes, y mover pestañas entre espacios
+- [ ] Arrastrar pestañas al botón de un espacio
+- [ ] Pins por espacio, además de los que se ven en todos
 - [ ] Contenedor por defecto en cada espacio
 
 **Hecho:** se usa a diario una semana sin perder pestañas, y sobrevive a un Chromium mayor.

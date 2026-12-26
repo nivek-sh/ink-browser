@@ -2011,6 +2011,276 @@
     "message": "Temporary <ph name=\"TAG\">$1<ex>3F9A</ex></ph>"
   },
   {
+    "name": "IDS_PUNKU_SPACES_UNNAMED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a space (a set of tabs that a window shows on its own) that nobody has named. The number is its position.",
+    "message": "Space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the toolbar with the spaces.",
+    "message": "Spaces"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SPACE_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the button of a space.",
+    "message": "Space: <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NEW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that asks for the name of a new space.",
+    "message": "New space…"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NEW_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the bubble to add a space, tooltip of the button that opens it and name of its keyboard shortcut.",
+    "message": "New space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_EDIT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item to change the name and the icon of a space.",
+    "message": "Edit space…"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_EDIT_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the bubble to change the name and the icon of a space.",
+    "message": "Edit space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_DELETE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that deletes a space. Its tabs go to the space next to it.",
+    "message": "Delete space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_LEFT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that moves a space one place to the left.",
+    "message": "Move left"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_RIGHT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that moves a space one place to the right.",
+    "message": "Move right"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_UP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that moves a space one place up.",
+    "message": "Move up"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_DOWN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that moves a space one place down.",
+    "message": "Move down"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Submenu of the menu of a tab, with the spaces that the tab can move to.",
+    "message": "Move to space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NAME_LABEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the field with the name of a space.",
+    "message": "Name"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_LABEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the list of icons for a space.",
+    "message": "Icon"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CREATE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that adds the space.",
+    "message": "Create"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SAVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that saves the changes to a space.",
+    "message": "Save"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_SWITCH",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that shows the space with this number.",
+    "message": "Switch to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_MOVE_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that moves the active tab to the space with this number.",
+    "message": "Move tab to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_NEXT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that shows the next space.",
+    "message": "Switch to next space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_PREVIOUS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that shows the previous space.",
+    "message": "Switch to previous space"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_HOME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Home"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_WORK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Work"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_STUDY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Study"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PERSON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Person"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PEOPLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "People"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CODE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Code"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_SCIENCE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Science"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_IDEAS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Ideas"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_SHOPPING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Shopping"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MONEY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Money"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_TRAVEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Travel"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PLACES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Places"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_GAMES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Games"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MUSIC",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Music"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PHOTOS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Photos"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_VIDEOS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Videos"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MAIL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Mail"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CHAT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Chat"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CALENDAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Calendar"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_STAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Star"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PARTY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Party"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PETS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Pets"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_WEB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Web"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_ROCKET",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of an icon for a space.",
+    "message": "Rocket"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

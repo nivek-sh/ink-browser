@@ -1,0 +1,758 @@
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -370,6 +370,8 @@ are declared in tools/grit/grit_args.gni
+ 
+       <part file="../../brave/app/containers_strings.grdp" />
+ 
++      <part file="punku_strings.grdp" />
++
+       <!-- Strings that are only used when VR devices are supported -->
+       <if expr="enable_vr">
+         <part file="vr_strings.grdp" />
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -980,6 +980,7 @@ source_set("profiles_extra_parts_impl")
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/media_router",
+       "//chrome/browser/ui/performance_controls",
++        "//chrome/browser/ui/punku/spaces",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/tabs/saved_tab_groups",
+       "//chrome/browser/ui/views/context_hub:memory_bank",
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -273,6 +273,7 @@
+ #include "chrome/browser/ui/hats/hats_service_factory.h"
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+ #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
++#include "chrome/browser/ui/punku/spaces/spaces_service.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_os_notification_display_manager_factory.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_service_factory.h"
+ #include "chrome/browser/ui/signin/dice_migration_service_factory.h"
+@@ -1298,6 +1299,7 @@ void ChromeBrowserMainExtraPartsProfiles
+ #if !BUILDFLAG(IS_ANDROID)
+   PinnedTabServiceFactory::GetInstance();
+   PinnedToolbarActionsModelFactory::GetInstance();
++  punku::SpacesServiceFactory::GetInstance();
+ #endif
+   PlatformNotificationServiceFactory::GetInstance();
+ #if BUILDFLAG(ENABLE_PLUGINS)
+--- a/chrome/browser/sessions/BUILD.gn
++++ b/chrome/browser/sessions/BUILD.gn
+@@ -156,6 +156,7 @@ source_set("impl") {
+       "//chrome/browser/ui:session_crashed_bubble",
+       "//chrome/browser/ui:ui_features",
+       "//chrome/browser/ui/browser_window:create_browser_window",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/startup",
+       "//chrome/browser/ui/tabs:tab_strip",
+       "//chrome/browser/ui/tabs/saved_tab_groups",
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -31,6 +31,7 @@
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
+@@ -684,6 +685,11 @@ void SessionServiceBase::BuildCommandsFo
+     }
+   }
+ 
++  for (const auto& [key, value] : punku::TabSpaces::GetSessionData(tab)) {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddTabExtraDataCommand(session_id, key, value));
++  }
++
+   // Record the association between the sessionStorage namespace and the tab.
+   content::SessionStorageNamespaceHandle* session_storage_namespace =
+       tab->GetController().GetDefaultSessionStorageNamespace();
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -499,6 +499,7 @@ if (!is_android) {
+       "//chrome/browser/profiles:profile",
+       "//chrome/browser/sessions",
+       "//chrome/browser/ui/browser_window",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/send_tab_to_self",
+       "//chrome/browser/ui/tabs:tab_enums",
+       "//chrome/browser/ui/tabs:tab_group",
+@@ -565,6 +566,7 @@ if (!is_android) {
+       "//chrome/browser/sessions",
+       "//chrome/browser/tab_group_sync:factories",
+       "//chrome/browser/ui/browser_window",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/tabs:tab_group",
+       "//chrome/browser/ui/tabs:tab_strip",
+       "//chrome/browser/ui/tabs/saved_tab_groups",
+@@ -725,6 +727,8 @@ if (!is_android) {
+       "//chrome/browser/ui/page_info",
+       "//chrome/browser/ui/passwords",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/punku/spaces:space_commands",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/side_panel",
+       "//chrome/browser/ui/signin",
+@@ -908,6 +912,7 @@ if (!is_android) {
+       "//chrome/browser/ui/permission_bubble",
+       "//chrome/browser/ui/prefs",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/qrcode_generator",
+       "//chrome/browser/ui/safety_hub",
+       "//chrome/browser/ui/search",
+@@ -1113,6 +1118,9 @@ source_set("accelerator_table") {
+   if (is_mac) {
+     deps += [ "//chrome/browser:global_keyboard_shortcuts_mac" ]
+   }
++  if (is_win) {
++    deps += [ "//chrome/browser/ui/punku/spaces:space_commands" ]
++  }
+ }
+ 
+ if (!is_android) {
+--- a/chrome/browser/ui/accelerator_table.cc
++++ b/chrome/browser/ui/accelerator_table.cc
+@@ -27,6 +27,10 @@
+ #include "chrome/browser/global_keyboard_shortcuts_mac.h"
+ #endif
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/ui/punku/spaces/space_accelerators.h"
++#endif
++
+ namespace {
+ 
+ // IMPORTANT: Before adding, modifying, or retiring any keyboard shortcut in
+@@ -403,6 +407,9 @@ std::vector<AcceleratorMapping> GetAccel
+ #if !BUILDFLAG(IS_MAC) && !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+         kTabGroupAcceleratorMap,
+ #endif
++#if BUILDFLAG(IS_WIN)
++        punku::kSpaceAccelerators,
++#endif
+     };
+ 
+     for (base::span<const AcceleratorMapping> table : kAcceleratorTables) {
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -82,6 +82,8 @@
+ #include "chrome/browser/ui/passwords/ui_utils.h"
+ #include "chrome/browser/ui/profiles/profile_picker.h"
+ #include "chrome/browser/ui/profiles/profile_view_utils.h"
++#include "chrome/browser/ui/punku/spaces/space_commands.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/read_anything/read_anything_controller.h"
+ #include "chrome/browser/ui/read_anything/read_anything_entry_point_controller.h"
+ #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+@@ -1760,6 +1762,10 @@ void BrowserCommandController::HandleCom
+       break;
+     }
+     default:
++      if (std::ranges::contains(punku::kSpaceCommands, id)) {
++        punku::TabSpaces::RunCommand(browser_, id);
++        break;
++      }
+       LOG(WARNING) << "Received Unimplemented Command: " << id;
+       break;
+   }
+@@ -2171,6 +2177,10 @@ void BrowserCommandController::InitComma
+   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN,
+                                          false);
+   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE, normal_window);
++  for (const int space_command : punku::kSpaceCommands) {
++    command_updater_->UpdateCommandEnabled(
++        space_command, normal_window && !profile()->IsOffTheRecord());
++  }
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+   command_updater_->UpdateCommandEnabled(IDC_SCHEDULED_RESTART_DIALOG, true);
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -102,6 +102,7 @@
+ #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
+ #include "chrome/browser/ui/passwords/manage_passwords_ui_controller.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
+ #include "chrome/browser/ui/scoped_tabbed_browser_displayer.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_bubble.h"
+@@ -562,7 +563,7 @@ tabs::TabInterface* GetMruTab(BrowserWin
+   base::Time max_time = base::Time::Min();
+ 
+   for (tabs::TabInterface* tab : *browser->GetTabStripModel()) {
+-    if (tab->IsActivated()) {
++    if (tab->IsActivated() || punku::TabSpaces::IsTabHidden(tab)) {
+       continue;
+     }
+     auto* lifecycle_unit =
+@@ -605,6 +606,10 @@ bool IsTabSelectable(
+     return false;
+   }
+ 
++  if (punku::TabSpaces::IsTabHidden(tab)) {
++    return false;
++  }
++
+   // Do not select the tab if it is not part of the focused state.
+   if (focused_group.has_value() &&
+       !tabs::TabStripModelSelectionState::IsTabValidInFocusedGroup(
+--- a/chrome/browser/ui/browser_live_tab_context.cc
++++ b/chrome/browser/ui/browser_live_tab_context.cc
+@@ -32,6 +32,7 @@
+ #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
+@@ -215,6 +216,7 @@ std::map<std::string, std::string> Brows
+   }
+   extra_data.merge(helium_pins::HeliumPinsTabController::GetSessionExtraData(
+       tab->GetContents()));
++  extra_data.merge(punku::TabSpaces::GetSessionData(tab->GetContents()));
+ 
+   return extra_data;
+ }
+@@ -452,6 +454,7 @@ sessions::LiveTab* BrowserLiveTabContext
+       group_id = tab_groups::SavedTabGroupUtils::OpenSavedTabGroup(
+           browser, saved_group_id.value(),
+           tab_groups::OpeningSource::kOpenedFromTabRestore);
++      punku::TabSpaces::RestoreGroup(browser, group_id, tab.extra_data);
+     }
+ 
+     if (is_restoring_group_or_window) {
+--- a/chrome/browser/ui/browser_tabrestore.cc
++++ b/chrome/browser/ui/browser_tabrestore.cc
+@@ -20,6 +20,7 @@
+ #include "chrome/browser/sessions/session_service_lookup.h"
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_activation_tracker.h"
+ #include "chrome/browser/ui/tab_ui_helper.h"
+ #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
+@@ -118,6 +119,7 @@ std::unique_ptr<WebContents> CreateResto
+       web_contents.get(), extra_data);
+   helium_pins::HeliumPinsTabController::StashRestoredState(web_contents.get(),
+                                                            extra_data);
++  punku::TabSpaces::StashSessionData(web_contents.get(), extra_data);
+ 
+   std::vector<std::unique_ptr<NavigationEntry>> entries =
+       ContentSerializedNavigationBuilder::ToNavigationEntries(
+--- a/components/tabs/public/tab_context_menu_command.h
++++ b/components/tabs/public/tab_context_menu_command.h
+@@ -48,6 +48,7 @@ enum TabContextMenuCommand {
+   CommandReturnToPinnedUrl,
+   CommandUseCurrentUrlAsPinnedUrl,
+   CommandOpenInContainer,
++  CommandMoveToSpace,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/tab/histograms.xml:TabContextMenuCommand)
+ 
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -189,6 +189,7 @@ if (!is_android) {
+       "//chrome/browser/ui:ui_features",
+       "//chrome/browser/ui/containers",
+       "//chrome/browser/ui/immersive:immersive_mode_controller",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/send_tab_to_self",
+       "//chrome/browser/ui/web_applications",
+       "//chrome/browser/user_education",
+@@ -412,6 +413,7 @@ if (!is_android) {
+       "//chrome/browser/ui/browser_window",
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/helium:helium_layout_state_controller",
++      "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/send_tab_to_self",
+       "//chrome/browser/ui/tabs/alert:tab_alert",
+       "//chrome/browser/ui/thumbnails",
+--- a/chrome/browser/ui/tabs/tab_menu_model.cc
++++ b/chrome/browser/ui/tabs/tab_menu_model.cc
+@@ -31,6 +31,7 @@
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/containers/containers_open_menu.h"
+ #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_sub_menu_model.h"
+ #include "chrome/browser/ui/tabs/contextual_tasks_tab_sub_menu_model.h"
+ #include "chrome/browser/ui/tabs/existing_tab_group_sub_menu_model.h"
+@@ -515,6 +516,13 @@ void TabMenuModel::Build(tabs::TabHandle
+     }
+   }
+ 
++  move_to_space_menu_ = punku::TabSpaces::CreateMoveMenu(tabs);
++  if (move_to_space_menu_) {
++    AddSubMenuWithStringId(TabStripModel::CommandMoveToSpace,
++                           IDS_PUNKU_SPACES_MOVE_TABS,
++                           move_to_space_menu_.get());
++  }
++
+   containers::ContainersOpenMenu::Params containers_params;
+   std::vector<content::WebContents*> tab_contents;
+ 
+--- a/chrome/browser/ui/tabs/tab_menu_model.h
++++ b/chrome/browser/ui/tabs/tab_menu_model.h
+@@ -113,6 +113,7 @@ class TabMenuModel : public ui::SimpleMe
+   std::unique_ptr<ui::SimpleMenuModel> contextual_tasks_tab_sub_menu_model_;
+   std::unique_ptr<ui::SimpleMenuModel> send_tab_to_self_submenu_;
+   std::unique_ptr<containers::ContainersOpenMenu> containers_menu_;
++  std::unique_ptr<ui::SimpleMenuModel> move_to_space_menu_;
+ 
+   // `tab_strip_` needs to outlive this class.
+   raw_ptr<TabStripModel> tab_strip_;
+--- a/chrome/browser/ui/tabs/tab_strip_model.cc
++++ b/chrome/browser/ui/tabs/tab_strip_model.cc
+@@ -61,6 +61,7 @@
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_bubble.h"
+ #include "chrome/browser/ui/tab_ui_helper.h"
+ #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
+@@ -245,6 +246,7 @@ bool ShouldActivateWindowForContextMenuC
+     case TabStripModel::CommandReturnToPinnedUrl:
+     case TabStripModel::CommandUseCurrentUrlAsPinnedUrl:
+     case TabStripModel::CommandOpenInContainer:
++    case TabStripModel::CommandMoveToSpace:
+       return true;
+   }
+ }
+@@ -1637,6 +1639,9 @@ bool TabStripModel::IsTabPinned(int inde
+ }
+ 
+ bool TabStripModel::IsTabCollapsed(int index) const {
++  if (punku::TabSpaces::IsTabHidden(GetTabAtIndex(index))) {
++    return true;
++  }
+   std::optional<tab_groups::TabGroupId> group = GetTabGroupForTab(index);
+   return group.has_value() && IsGroupCollapsed(group.value());
+ }
+@@ -3179,6 +3184,7 @@ bool TabStripModel::IsContextMenuCommand
+ 
+     case CommandToggleVertical:
+     case CommandOpenInContainer:
++    case CommandMoveToSpace:
+       return true;
+   }
+   SCOPED_CRASH_KEY_NUMBER("TabStripModel", "command_id", command_id);
+@@ -3439,6 +3445,7 @@ void TabStripModel::ExecuteContextMenuCo
+       break;
+ 
+     case CommandOpenInContainer:
++    case CommandMoveToSpace:
+       // Its submenu's items open the tabs.
+       break;
+ 
+@@ -4277,7 +4284,8 @@ std::optional<int> TabStripModel::GetNex
+   CHECK(group_model()->ContainsTabGroup(collapsing_group));
+   gfx::Range group_tab_indices =
+       group_model()->GetTabGroup(collapsing_group)->ListTabs();
+-  return GetNextExpandedActiveTab(group_tab_indices, [](int) { return true; });
++  return GetNextExpandedActiveTab(
++      group_tab_indices, [this](int index) { return !IsTabCollapsed(index); });
+ }
+ 
+ void TabStripModel::ForgetAllOpeners() {
+@@ -4437,7 +4445,8 @@ std::vector<tabs::TabHandle> TabStripMod
+       continue;
+     }
+ 
+-    if (tab == invoked_tab || tab->IsPinned()) {
++    if (tab == invoked_tab || tab->IsPinned() ||
++        punku::TabSpaces::IsTabHidden(tab)) {
+       continue;
+     }
+ 
+@@ -4689,7 +4698,9 @@ std::vector<tabs::TabInterface*> TabStri
+   auto start = tabs::TabCollection::TabIterator(left);
+   auto end = ++tabs::TabCollection::TabIterator(right);
+ 
+-  return {start, end};
++  std::vector<tabs::TabInterface*> range(start, end);
++  std::erase_if(range, punku::TabSpaces::IsTabHidden);
++  return range;
+ }
+ 
+ tabs::TabInterface* TabStripModel::GetFirstSelectedTab() const {
+@@ -5060,6 +5071,11 @@ void TabStripModel::MoveTabRelative(TabR
+   int neighbor_index = direction == TabRelativeDirection::kNext
+                            ? moving_index_range.end()
+                            : moving_index_range.start() - 1;
++  // Step over the tabs of other spaces.
++  const int adjacent_index = neighbor_index;
++  neighbor_index = punku::TabSpaces::SkipHiddenTabs(
++      this, neighbor_index, direction == TabRelativeDirection::kNext ? 1 : -1);
++  target_index += neighbor_index - adjacent_index;
+   if (ContainsIndex(neighbor_index) &&
+       IsTabPinned(moving_index_range.start()) == IsTabPinned(neighbor_index)) {
+     int offset = 1;
+@@ -5107,7 +5123,10 @@ void TabStripModel::MoveTabRelative(TabR
+                            : tabs_in_group.start();
+         target_group = std::nullopt;
+       } else {
+-        target_index = moving_index_range.start();
++        // There can be tabs of other spaces between this one and the group.
++        target_index = direction == TabRelativeDirection::kNext
++                           ? neighbor_index - moving_index_range.length()
++                           : neighbor_index + 1;
+       }
+     }
+   }
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -504,6 +504,7 @@ source_set("horizontal_tab_strip_region_
+     "//chrome/browser/ui/frame",
+     "//chrome/browser/ui/helium:helium_layout_state_controller",
+     "//chrome/browser/ui/immersive:immersive_mode_controller",
++    "//chrome/browser/ui/punku/spaces",
+     "//chrome/browser/ui/tabs:features",
+     "//chrome/browser/ui/tabs:tab_strip",
+     "//chrome/browser/ui/views:tab_search_bubble_host",
+@@ -562,6 +563,7 @@ source_set("vertical_tab_strip_region_vi
+     "//chrome/browser/ui/actions:actions_headers",
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
++    "//chrome/browser/ui/punku/spaces",
+     "//chrome/browser/ui/tabs:features",
+     "//chrome/browser/ui/tabs:tab_strip",
+     "//chrome/browser/ui/views/animations",
+--- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
+@@ -20,6 +20,7 @@
+ #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+ #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/spaces/spaces_button.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/tabs/tab_strip_prefs.h"
+@@ -256,6 +257,9 @@ HorizontalTabStripRegionViewOld::Horizon
+     }
+   }
+ 
++  spaces_button_ =
++      browser ? punku::SpacesButton::AddTo(this, browser) : nullptr;
++
+   tab_strip_ = AddChildView(CreateTabStrip(this, browser_view));
+ 
+   // Allow the |tab_strip_| to grow into the free space available in
+@@ -333,6 +337,10 @@ bool HorizontalTabStripRegionViewOld::Is
+     return false;
+   }
+ 
++  if (spaces_button_ && IsHitInView(spaces_button_, point)) {
++    return false;
++  }
++
+   // Perform a hit test against the |tab_strip_| to ensure that the
+   // rect is within the visible portion of the |tab_strip_| before calling the
+   // tab strip's |IsRectInWindowCaption()| for scrolling disabled. Defer to
+@@ -375,6 +383,10 @@ views::View::Views HorizontalTabStripReg
+     children.emplace_back(combo_button_.get());
+   }
+ 
++  if (spaces_button_) {
++    children.emplace_back(spaces_button_.get());
++  }
++
+   if (tab_strip_action_container_) {
+     children.emplace_back(tab_strip_action_container_.get());
+   }
+@@ -411,6 +423,10 @@ void HorizontalTabStripRegionViewOld::La
+     AdjustViewBoundsRect(combo_button_, 0);
+   }
+ 
++  if (spaces_button_) {
++    AdjustViewBoundsRect(spaces_button_, 0);
++  }
++
+   views::View* button_to_paint_to_layer = GetVisibleView(new_tab_button_);
+ 
+   if (button_to_paint_to_layer) {
+@@ -666,6 +682,9 @@ void HorizontalTabStripRegionViewOld::Up
+   if (combo_button_) {
+     UpdateBorderInsetsIfNeeded(combo_button_, border_insets);
+   }
++  if (spaces_button_) {
++    UpdateBorderInsetsIfNeeded(spaces_button_, border_insets);
++  }
+   if (new_tab_button_) {
+     UpdateBorderInsetsIfNeeded(new_tab_button_, border_insets);
+   }
+@@ -716,6 +735,12 @@ void HorizontalTabStripRegionViewOld::Up
+         GetLayoutConstant(LayoutConstant::kTabStripPadding);
+   }
+ 
++  if (spaces_button_) {
++    current_leading_width +=
++        spaces_button_->GetPreferredSize().width() +
++        GetLayoutConstant(LayoutConstant::kTabStripPadding);
++  }
++
+   if (current_leading_width > 0) {
+     tab_strip_left_margin = current_leading_width +
+                             GetLayoutConstant(LayoutConstant::kTabStripPadding);
+--- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
+@@ -129,6 +129,7 @@ class HorizontalTabStripRegionViewOld :
+   raw_ptr<TabStrip> tab_strip_ = nullptr;
+   raw_ptr<TabStripScrollContainer> tab_strip_scroll_container_ = nullptr;
+   raw_ptr<TabStripComboButton> combo_button_ = nullptr;
++  raw_ptr<views::View> spaces_button_ = nullptr;
+   raw_ptr<views::Button> new_tab_button_ = nullptr;
+ 
+   std::unique_ptr<views::ActionViewController> action_view_controller_;
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/omnibox/omnibox_tab_helper.h"
++#include "chrome/browser/ui/punku/spaces/spaces_bar.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/hover_tab_selector.h"
+ #include "chrome/browser/ui/tabs/organizer/organizer_panel_utils.h"
+@@ -178,6 +179,9 @@ VerticalTabStripRegionView::VerticalTabS
+   gemini_button_ =
+       content_area_view_->AddChildView(std::make_unique<views::View>());
+ 
++  spaces_bar_ =
++      punku::SpacesBar::AddTo(content_area_view_, browser_view->browser());
++
+   // Views that go into the content area above
+   // --------------
+ 
+@@ -956,6 +960,7 @@ gfx::Rect VerticalTabStripRegionView::Ge
+       bottom_button_container_->GetMinimumSize().height() -
+       GetLayoutConstant(
+           LayoutConstant::kVerticalTabStripUncollapsedVerticalPadding) -
++      (spaces_bar_ ? spaces_bar_->height() : 0) -
+       tab_strip_draggable_bounds.y());
+   return tab_strip_draggable_bounds;
+ }
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+@@ -240,6 +240,7 @@ class VerticalTabStripRegionView final
+ 
+   raw_ptr<VerticalTabStripBottomContainer> bottom_button_container_ = nullptr;
+   raw_ptr<views::View> gemini_button_ = nullptr;
++  raw_ptr<views::View> spaces_bar_ = nullptr;
+   raw_ptr<views::ResizeArea> resize_area_ = nullptr;
+   raw_ptr<ShadowFrameView> shadow_frame_ = nullptr;
+   int resize_area_width_;
+--- a/chrome/browser/ui/views/tabs/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/BUILD.gn
+@@ -213,6 +213,7 @@ source_set("tab_container_impl") {
+     ":tab_style_views",
+     "//base",
+     "//base:i18n",
++    "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui:layout_constants",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:tab_strip",
+@@ -467,6 +468,7 @@ source_set("tab_strip_impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/navigator",
++    "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:features",
+     "//chrome/browser/ui/tabs:tab_group",
+--- a/chrome/browser/ui/views/tabs/tab_container.cc
++++ b/chrome/browser/ui/views/tabs/tab_container.cc
+@@ -10,6 +10,7 @@
+ #include "base/check.h"
+ #include "base/i18n/rtl.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+ #include "chrome/browser/ui/views/frame/browser_root_view.h"
+ #include "chrome/browser/ui/views/tabs/dragging/tab_drag_context.h"
+@@ -802,7 +803,8 @@ void TabContainer::SetTabSlotVisibility(
+     }
+ 
+     std::optional<tab_groups::TabGroupId> current_group = tab->group();
+-    last_tab_visible = ShouldTabBeVisible(tab);
++    last_tab_visible = ShouldTabBeVisible(tab) &&
++                       !punku::TabSpaces::IsTabHidden(tab->tab_handle().Get());
+     last_tab_group = tab->closing() ? std::nullopt : current_group;
+ 
+     // Tabs outside the focused group are implicitly collapsed in focus mode,
+@@ -1494,6 +1496,9 @@ bool TabContainer::IsTabVisible(const Ta
+   if (tab->data().pinned) {
+     return true;
+   }
++  if (punku::TabSpaces::IsTabHidden(tab->tab_handle().Get())) {
++    return false;
++  }
+   std::optional<tab_groups::TabGroupId> focused_group =
+       controller_->GetFocusedGroup();
+   if (focused_group.has_value()) {
+--- a/chrome/browser/ui/views/tabs/tab_strip.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip.cc
+@@ -35,6 +35,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
+ #include "chrome/browser/ui/tabs/new_tab_grouping_user_data.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+@@ -2039,7 +2040,12 @@ Tab* TabStrip::GetAdjacentTab(const Tab*
+   if (!tab_index.has_value()) {
+     return nullptr;
+   }
+-  const int adjacent_index = tab_index.value() + offset;
++  int adjacent_index = tab_index.value() + offset;
++  if (offset != 0) {
++    adjacent_index = punku::TabSpaces::SkipHiddenTabs(
++        GetBrowserWindowInterface()->GetTabStripModel(), adjacent_index,
++        offset);
++  }
+   return IsValidModelIndex(adjacent_index) ? tab_at(adjacent_index) : nullptr;
+ }
+ 
+@@ -2374,7 +2380,9 @@ void TabStrip::ShiftTabRelative(Tab* tab
+   }
+ 
+   const int start_index = maybe_start_index.value();
+-  int target_index = start_index + offset;
++  int target_index = punku::TabSpaces::SkipHiddenTabs(
++      GetBrowserWindowInterface()->GetTabStripModel(), start_index + offset,
++      offset);
+ 
+   if (tab->closing()) {
+     return;
+--- a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc
+@@ -9,6 +9,7 @@
+ #include <utility>
+ 
+ #include "base/memory/raw_ptr.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/tabs/tab_types.h"
+ #include "chrome/browser/ui/views/tabs/tab.h"
+@@ -416,6 +417,19 @@ std::optional<int> TabStripLayoutHelper:
+ }
+ 
+ bool TabStripLayoutHelper::SlotIsCollapsedTab(int i) const {
++  // The tabs of other spaces are collapsed, and so are their groups' headers.
++  const std::optional<int> tab_slot =
++      slots_[i].type == TabSlotView::ViewType::kTab
++          ? i
++          : GetFirstTabSlotForGroup(slots_[i].view->group().value());
++  if (tab_slot.has_value() &&
++      punku::TabSpaces::IsTabHidden(
++          views::AsViewClass<Tab>(slots_[tab_slot.value()].view)
++              ->tab_handle()
++              .Get())) {
++    return true;
++  }
++
+   const std::optional<tab_groups::TabGroupId> focused_group =
+       controller_->GetFocusedGroup();
+ 
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -124,6 +124,7 @@ source_set("impl") {
+     "//chrome/browser/ui/animation",
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
++    "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/startup",
+     "//chrome/browser/ui/tab_contents",
+     "//chrome/browser/ui/tabs",
+--- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/split_tab_util.h"
+@@ -143,6 +144,8 @@ const TabCollectionNode* TabStripCollect
+ 
+   int adjacent_index =
+       leading ? maybe_index.value() - 1 : maybe_index.value() + 1;
++  adjacent_index = punku::TabSpaces::SkipHiddenTabs(model_, adjacent_index,
++                                                    leading ? -1 : 1);
+   if (!model_->ContainsIndex(adjacent_index)) {
+     return nullptr;
+   }
+@@ -855,7 +858,8 @@ void TabStripCollectionController::Shift
+   }
+ 
+   const int start_index = maybe_start_index.value();
+-  int target_index = start_index + offset;
++  int target_index = punku::TabSpaces::SkipHiddenTabs(
++      model_, start_index + offset, offset);
+ 
+   const auto old_group = tab_interface->GetGroup();
+   std::optional<tab_groups::TabGroupId> focused_group = GetFocusedGroup();
+--- a/chrome/browser/ui/views/tabs/common/unpinned_tab_container_view.cc
++++ b/chrome/browser/ui/views/tabs/common/unpinned_tab_container_view.cc
+@@ -328,6 +328,9 @@ UnpinnedTabContainerView::GetLinkDropInd
+   for (auto& child_node : collection_node_->children()) {
+     auto* view = child_node->view();
+     CHECK(view);
++    if (!view->GetVisible()) {
++      continue;
++    }
+     if (is_horizontal) {
+       if (loc_in_container.x() >= view->bounds().right()) {
+         continue;
+--- a/chrome/browser/ui/views/tabs/dragging/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/dragging/BUILD.gn
+@@ -72,6 +72,7 @@ source_set("impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/browser_window:create_browser_window",
+     "//chrome/browser/ui/omnibox",
++    "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:tab_enums",
+     "//chrome/browser/ui/tabs:tab_group",
+--- a/chrome/browser/ui/views/tabs/dragging/dragging_tabs_session.cc
++++ b/chrome/browser/ui/views/tabs/dragging/dragging_tabs_session.cc
+@@ -9,6 +9,7 @@
+ #include "base/metrics/histogram_functions.h"
+ #include "base/types/pass_key.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/views/tabs/dragging/drag_session_data.h"
+ #include "chrome/browser/ui/views/tabs/dragging/tab_drag_context.h"
+@@ -211,6 +212,14 @@ DraggingTabsSession::CalculateGroupForDr
+   std::pair<std::optional<int>, std::optional<int>> adjacent_indices =
+       attached_model->GetAdjacentTabsAfterSelectedMove(
+           base::PassKey<DraggingTabsSession>(), to_index);
++  // The groups of other spaces can't take the tabs.
++  for (std::optional<int>* const index :
++       {&adjacent_indices.first, &adjacent_indices.second}) {
++    if (index->has_value() && punku::TabSpaces::IsTabHidden(
++                                  attached_model->GetTabAtIndex(**index))) {
++      index->reset();
++    }
++  }
+ 
+   const ui::ListSelectionModel::SelectedIndices selected =
+       attached_model->selection_model()
+--- a/chrome/app/generated_resources.grd.gritdeps
++++ b/chrome/app/generated_resources.grd.gritdeps
+@@ -20,6 +20,7 @@ chrome/app/os_settings_strings.grdp
+ chrome/app/password_manager_ui_strings.grdp
+ chrome/app/printing_strings.grdp
+ chrome/app/profiles_strings.grdp
++chrome/app/punku_strings.grdp
+ chrome/app/resources/generated_resources_af.xtb
+ chrome/app/resources/generated_resources_am.xtb
+ chrome/app/resources/generated_resources_ar.xtb

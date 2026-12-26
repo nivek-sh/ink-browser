@@ -1,5 +1,230 @@
 [
   {
+    "name": "IDS_PUNKU_SPACES_UNNAMED",
+    "source": "Space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
+    "message": "Espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ACCNAME",
+    "source": "Spaces",
+    "message": "Espacios"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SPACE_ACCNAME",
+    "source": "Space: <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
+    "message": "Espacio: <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NEW",
+    "source": "New space…",
+    "message": "Nuevo espacio…"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NEW_TITLE",
+    "source": "New space",
+    "message": "Nuevo espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_EDIT",
+    "source": "Edit space…",
+    "message": "Editar espacio…"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_EDIT_TITLE",
+    "source": "Edit space",
+    "message": "Editar espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_DELETE",
+    "source": "Delete space",
+    "message": "Eliminar espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_LEFT",
+    "source": "Move left",
+    "message": "Mover a la izquierda"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_RIGHT",
+    "source": "Move right",
+    "message": "Mover a la derecha"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_UP",
+    "source": "Move up",
+    "message": "Mover hacia arriba"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_DOWN",
+    "source": "Move down",
+    "message": "Mover hacia abajo"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_MOVE_TABS",
+    "source": "Move to space",
+    "message": "Mover al espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_NAME_LABEL",
+    "source": "Name",
+    "message": "Nombre"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_LABEL",
+    "source": "Icon",
+    "message": "Icono"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_CREATE",
+    "source": "Create",
+    "message": "Crear"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SAVE",
+    "source": "Save",
+    "message": "Guardar"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_SWITCH",
+    "source": "Switch to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
+    "message": "Cambiar al espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_MOVE_TAB",
+    "source": "Move tab to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
+    "message": "Mover la pestaña al espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_NEXT",
+    "source": "Switch to next space",
+    "message": "Cambiar al espacio siguiente"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_COMMAND_PREVIOUS",
+    "source": "Switch to previous space",
+    "message": "Cambiar al espacio anterior"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_HOME",
+    "source": "Home",
+    "message": "Casa"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_WORK",
+    "source": "Work",
+    "message": "Trabajo"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_STUDY",
+    "source": "Study",
+    "message": "Estudios"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PERSON",
+    "source": "Person",
+    "message": "Persona"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PEOPLE",
+    "source": "People",
+    "message": "Gente"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CODE",
+    "source": "Code",
+    "message": "Código"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_SCIENCE",
+    "source": "Science",
+    "message": "Ciencia"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_IDEAS",
+    "source": "Ideas",
+    "message": "Ideas"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_SHOPPING",
+    "source": "Shopping",
+    "message": "Compras"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MONEY",
+    "source": "Money",
+    "message": "Dinero"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_TRAVEL",
+    "source": "Travel",
+    "message": "Viajes"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PLACES",
+    "source": "Places",
+    "message": "Lugares"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_GAMES",
+    "source": "Games",
+    "message": "Juegos"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MUSIC",
+    "source": "Music",
+    "message": "Música"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PHOTOS",
+    "source": "Photos",
+    "message": "Fotos"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_VIDEOS",
+    "source": "Videos",
+    "message": "Vídeos"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_MAIL",
+    "source": "Mail",
+    "message": "Correo"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CHAT",
+    "source": "Chat",
+    "message": "Chat"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_CALENDAR",
+    "source": "Calendar",
+    "message": "Calendario"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_STAR",
+    "source": "Star",
+    "message": "Estrella"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PARTY",
+    "source": "Party",
+    "message": "Fiesta"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_PETS",
+    "source": "Pets",
+    "message": "Mascotas"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_WEB",
+    "source": "Web",
+    "message": "Web"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_ICON_ROCKET",
+    "source": "Rocket",
+    "message": "Cohete"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas inactivas. Esto proporciona más recursos informáticos a las pestañas activas y a otras aplicaciones, y permite que Helium siga funcionando con rapidez. Tus pestañas inactivas volverán a activarse automáticamente cuando vuelvas a ellas."

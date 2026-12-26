@@ -10,9 +10,11 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/strings/string_number_conversions.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+#include "chrome/browser/ui/punku/spaces/space_commands.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/prefs/pref_service.h"
@@ -66,6 +68,30 @@ BrowserShortcutCommandLabel Label(int message_id) {
 
 BrowserShortcutCommandLabel Label(int message_id, std::u16string replacement) {
   return {message_id, std::move(replacement)};
+}
+
+std::optional<BrowserShortcutCommandLabel> GetSpaceCommandLabel(
+    int command_id) {
+  if (command_id == punku::kNextSpaceCommand) {
+    return Label(IDS_PUNKU_SPACES_COMMAND_NEXT);
+  }
+  if (command_id == punku::kPreviousSpaceCommand) {
+    return Label(IDS_PUNKU_SPACES_COMMAND_PREVIOUS);
+  }
+  if (command_id == punku::kNewSpaceCommand) {
+    return Label(IDS_PUNKU_SPACES_NEW_TITLE);
+  }
+  if (const int space = command_id - punku::kSwitchToSpaceCommand;
+      space >= 0 && space < punku::kNumberedSpaces) {
+    return Label(IDS_PUNKU_SPACES_COMMAND_SWITCH,
+                 base::NumberToString16(space + 1));
+  }
+  if (const int space = command_id - punku::kMoveTabToSpaceCommand;
+      space >= 0 && space < punku::kNumberedSpaces) {
+    return Label(IDS_PUNKU_SPACES_COMMAND_MOVE_TAB,
+                 base::NumberToString16(space + 1));
+  }
+  return std::nullopt;
 }
 
 }  // namespace
@@ -301,6 +327,10 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
       return Label(IDS_VIEW_SOURCE);
   }
 
+  if (auto space_label = GetSpaceCommandLabel(command_id)) {
+    return space_label;
+  }
+
   DCHECK(false) << "Missing browser shortcut label for command id "
                 << command_id;
   return std::nullopt;
@@ -349,6 +379,15 @@ std::vector<int> GetBrowserShortcutCommandsWithoutDefault(
   commands.push_back(IDC_BROWSER_LAYOUT_VERTICAL);
   commands.push_back(IDC_TOGGLE_ZEN_MODE);
   commands.push_back(IDC_OPTIONS);
+  for (const int space_command : punku::kSpaceCommands) {
+#if BUILDFLAG(IS_WIN)
+    // The others are in space_accelerators.h.
+    if (space_command < punku::kNextSpaceCommand) {
+      continue;
+    }
+#endif
+    commands.push_back(space_command);
+  }
   return commands;
 }
 

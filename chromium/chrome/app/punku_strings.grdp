@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Strings of Punku, apart so that they do not conflict with Helium's. -->
+<grit-part>
+  <message name="IDS_PUNKU_SPACES_UNNAMED" desc="Name of a space (a set of tabs that a window shows on its own) that nobody has named. The number is its position.">
+    Space <ph name="NUMBER">$1<ex>2</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SPACES_ACCNAME" desc="Accessible name of the toolbar with the spaces.">
+    Spaces
+  </message>
+  <message name="IDS_PUNKU_SPACES_SPACE_ACCNAME" desc="Accessible name of the button of a space.">
+    Space: <ph name="SPACE">$1<ex>Work</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SPACES_NEW" desc="Menu item that asks for the name of a new space.">
+    New space…
+  </message>
+  <message name="IDS_PUNKU_SPACES_NEW_TITLE" desc="Title of the bubble to add a space, tooltip of the button that opens it and name of its keyboard shortcut.">
+    New space
+  </message>
+  <message name="IDS_PUNKU_SPACES_EDIT" desc="Menu item to change the name and the icon of a space.">
+    Edit space…
+  </message>
+  <message name="IDS_PUNKU_SPACES_EDIT_TITLE" desc="Title of the bubble to change the name and the icon of a space.">
+    Edit space
+  </message>
+  <message name="IDS_PUNKU_SPACES_DELETE" desc="Menu item that deletes a space. Its tabs go to the space next to it.">
+    Delete space
+  </message>
+  <message name="IDS_PUNKU_SPACES_MOVE_LEFT" desc="Menu item that moves a space one place to the left.">
+    Move left
+  </message>
+  <message name="IDS_PUNKU_SPACES_MOVE_RIGHT" desc="Menu item that moves a space one place to the right.">
+    Move right
+  </message>
+  <message name="IDS_PUNKU_SPACES_MOVE_UP" desc="Menu item that moves a space one place up.">
+    Move up
+  </message>
+  <message name="IDS_PUNKU_SPACES_MOVE_DOWN" desc="Menu item that moves a space one place down.">
+    Move down
+  </message>
+  <message name="IDS_PUNKU_SPACES_MOVE_TABS" desc="Submenu of the menu of a tab, with the spaces that the tab can move to.">
+    Move to space
+  </message>
+  <message name="IDS_PUNKU_SPACES_NAME_LABEL" desc="Label of the field with the name of a space.">
+    Name
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_LABEL" desc="Accessible name of the list of icons for a space.">
+    Icon
+  </message>
+  <message name="IDS_PUNKU_SPACES_CREATE" desc="Button that adds the space.">
+    Create
+  </message>
+  <message name="IDS_PUNKU_SPACES_SAVE" desc="Button that saves the changes to a space.">
+    Save
+  </message>
+  <message name="IDS_PUNKU_SPACES_COMMAND_SWITCH" desc="Name of the keyboard shortcut that shows the space with this number.">
+    Switch to space <ph name="NUMBER">$1<ex>2</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SPACES_COMMAND_MOVE_TAB" desc="Name of the keyboard shortcut that moves the active tab to the space with this number.">
+    Move tab to space <ph name="NUMBER">$1<ex>2</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SPACES_COMMAND_NEXT" desc="Name of the keyboard shortcut that shows the next space.">
+    Switch to next space
+  </message>
+  <message name="IDS_PUNKU_SPACES_COMMAND_PREVIOUS" desc="Name of the keyboard shortcut that shows the previous space.">
+    Switch to previous space
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_HOME" desc="Name of an icon for a space.">
+    Home
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_WORK" desc="Name of an icon for a space.">
+    Work
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_STUDY" desc="Name of an icon for a space.">
+    Study
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PERSON" desc="Name of an icon for a space.">
+    Person
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PEOPLE" desc="Name of an icon for a space.">
+    People
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_CODE" desc="Name of an icon for a space.">
+    Code
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_SCIENCE" desc="Name of an icon for a space.">
+    Science
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_IDEAS" desc="Name of an icon for a space.">
+    Ideas
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_SHOPPING" desc="Name of an icon for a space.">
+    Shopping
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_MONEY" desc="Name of an icon for a space.">
+    Money
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_TRAVEL" desc="Name of an icon for a space.">
+    Travel
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PLACES" desc="Name of an icon for a space.">
+    Places
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_GAMES" desc="Name of an icon for a space.">
+    Games
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_MUSIC" desc="Name of an icon for a space.">
+    Music
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PHOTOS" desc="Name of an icon for a space.">
+    Photos
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_VIDEOS" desc="Name of an icon for a space.">
+    Videos
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_MAIL" desc="Name of an icon for a space.">
+    Mail
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_CHAT" desc="Name of an icon for a space.">
+    Chat
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_CALENDAR" desc="Name of an icon for a space.">
+    Calendar
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_STAR" desc="Name of an icon for a space.">
+    Star
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PARTY" desc="Name of an icon for a space.">
+    Party
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_PETS" desc="Name of an icon for a space.">
+    Pets
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_WEB" desc="Name of an icon for a space.">
+    Web
+  </message>
+  <message name="IDS_PUNKU_SPACES_ICON_ROCKET" desc="Name of an icon for a space.">
+    Rocket
+  </message>
+</grit-part>
